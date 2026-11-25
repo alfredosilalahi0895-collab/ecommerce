@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Keranjang belanja NPX E-Commerce — cek produk buket dan sparepart pilihanmu sebelum checkout.">
+  <title>Keranjang Belanja — NPX E-Commerce</title>
+  <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Beranda</a><span>›</span><span class="current">Keranjang</span>
+      </nav>
+
+      <div class="page-head">
+        <h1 class="page-title">Keranjang Belanja <small id="cart-page-count"></small></h1>
+        <a class="see-all" href="products.html">Lanjut belanja →</a>
+      </div>
+
+      <div class="cart-layout" id="cart-layout">
+        <div class="cart-main" id="cart-main"></div>
+        <aside class="card cart-summary" id="cart-summary" aria-label="Ringkasan pesanan"></aside>
+      </div>
+
+      <section class="cart-reco" id="cart-reco" hidden aria-labelledby="cart-reco-title">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="cart-reco-title"><span class="title-ico">✨</span> Rekomendasi untukmu</h2>
+            <p class="section-sub">Produk lain yang sering dibeli bareng.</p>
+          </div>
+          <a class="see-all" href="products.html">Lihat semua →</a>
+        </div>
+        <div class="product-grid" id="cart-reco-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/cart.js"></script>
+</body>
+</html>
