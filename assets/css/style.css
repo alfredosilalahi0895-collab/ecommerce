@@ -255,6 +255,14 @@ main { padding-top: 120px; }
 .vx-mode button { min-height: 44px; padding-inline: var(--space-sm); border: var(--rule-bar) solid var(--color-ink); background: var(--color-paper); color: var(--color-ink-2); cursor: pointer; font-size: var(--text-sm); font-weight: 700; }
 .vx-mode button[aria-pressed="true"] { background: var(--color-accent-2); color: var(--color-accent-ink); }
 .vx-mode button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.vx-stage { position: absolute; inset: 0; overflow: hidden; background: var(--color-slot); border: var(--rule-bar) solid var(--color-ink); box-shadow: 10px 10px 0 var(--color-accent); }
+.vx-model { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.vx-model:active { cursor: grabbing; }
+.vx-model:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -4px; }
+.vx-stage-hint { position: absolute; z-index: 3; left: var(--space-md); top: var(--space-md); padding: var(--space-2xs) var(--space-sm); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink-2); font-size: var(--text-xs); pointer-events: none; transition: opacity var(--dur-short) var(--ease-out); }
+.vx-stage.is-touched .vx-stage-hint { opacity: 0; }
+.vx-mode[data-vx-render] button { width: auto; min-width: 64px; padding-inline: var(--space-sm); }
+@media (prefers-reduced-motion: reduce) { .vx-stage-hint { transition: none; } }
 
 /* ---------- shared section furniture ---------- */
 main > section { padding-top: var(--section-gap); }
@@ -697,7 +705,7 @@ main > section.vx-hero { padding-top: 0; }
 @media (max-width: 40rem) {
   .vx-readout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .vx-readout div { padding-inline: var(--space-sm); }
-  .vx-visual { min-height: 300px; }
+  .vx-visual { min-height: 360px; }
   .vx-delta { grid-template-columns: minmax(0, 1fr); }
   .vx-delta > div { padding-left: 0 !important; box-shadow: none; }
   .hero-slide.is-active { grid-template-columns: minmax(0, 1fr); }
@@ -985,3 +993,7 @@ main > section.vx-ticker { padding-top: 0; overflow: hidden; background: var(--c
 .spec-row input { min-height: 44px; }
 .seller-images { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .seller-image-opt img { border: var(--rule-bar) solid var(--color-rule); }
+
+@media (max-width: 40rem) {
+  .vx-stage .vx-mode[data-vx-render] { bottom: calc(var(--space-md) + 68px); }
+}

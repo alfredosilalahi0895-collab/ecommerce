@@ -20,21 +20,21 @@
       <div class="container vx-hero__grid">
         <div class="vx-copy">
           <h1 id="hero-head">Lihat lebih dekat.</h1>
-          <p class="lead">Foto buket snack, lalu bandingkan.</p>
+          <p class="lead">Putar buket snack, lalu bandingkan.</p>
           <div class="vx-actions">
             <a class="btn" href="#vx-rak">Beli</a>
             <a class="btn btn-outline" href="#vx-banding">Banding</a>
           </div>
         </div>
         <div class="vx-visual">
-          <div class="vx-frame" data-slot="hero" data-alt="Foto buket snack asli milik penjual"><img data-vx-source src="assets/img/snack/buket-biru.jpg" alt="Buket snack cokelat dan wafer dibungkus kertas biru" width="736" height="912" fetchpriority="high"></div>
-          <canvas class="vx-cloud is-off" data-vx-cloud aria-hidden="true"></canvas>
-          <span class="vx-cross" aria-hidden="true"></span>
-          <a class="vx-callout" id="vx-callout" data-vx-callout="0.55,0.28" data-vx-callout-mobile="0.06,0.52" href="products.html" aria-label="Lihat produk" hidden></a>
-          <div class="vx-mode" data-vx-mode aria-label="Tampilan visual">
-            <button type="button" data-vx-mode="points" aria-label="Tampilan poin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="5"/><rect x="15" y="4" width="5" height="5"/><rect x="4" y="15" width="5" height="5"/><rect x="15" y="15" width="5" height="5"/></svg></button>
-            <button type="button" data-vx-mode="photo" aria-label="Tampilan foto" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="10" r="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></button>
-            <button type="button" data-vx-pause aria-label="Jeda animasi" aria-pressed="false"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></button>
+          <div class="vx-stage">
+            <canvas class="vx-model" data-vx-model-canvas tabindex="0" role="img" aria-label="Model 3D buket snack. Geser untuk memutar, atau pakai tombol panah."></canvas>
+            <span class="vx-stage-hint" aria-hidden="true">Geser untuk memutar</span>
+            <div class="vx-mode" data-vx-render aria-label="Tampilan model">
+              <button type="button" data-vx-render="solid" aria-pressed="true">Model</button>
+              <button type="button" data-vx-render="points" aria-pressed="false">Poin</button>
+              <button type="button" data-vx-pause-model aria-pressed="false">Jeda</button>
+            </div>
           </div>
         </div>
       </div>
@@ -109,6 +109,7 @@
   <script src="assets/js/npx-config.js"></script>
   <script src="assets/js/vantage-supabase.js"></script>
   <script src="assets/js/vantage-ui.js"></script>
+  <script src="assets/js/vantage-model.js"></script>
   <script src="assets/js/home.js"></script>
   <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
   document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
