@@ -33,29 +33,29 @@ window.NPX_CONFIG = {
 };
 ```
 
-## 5. Izinkan redirect login penjual
+## 5. Login dan daftar
 
-6. **Authentication → URL Configuration** → tambahkan ke *Redirect URLs*
-   alamat halaman login kamu, mis.:
-   `http://localhost:8080/login.html` dan `https://domainkamu/login.html`.
+Halaman `login.html` hanya punya dua pilihan: **Masuk** dan **Daftar**.
+Keduanya cukup memasukkan alamat email yang berisi tanda `@` — tanpa kata
+sandi dan tanpa kode OTP. Sesi akun disimpan di browser, sedangkan produk dan
+pesanan tetap ditulis ke Supabase.
+
+Karena tidak memakai magic link, pengaturan *Redirect URLs* tidak diperlukan
+untuk alur ini.
 
 ## 6. Cara pakai
 
-- **Pembeli**: buka `index.html` / `products.html`. Katalog kosong sampai
-  penjual menambah produk.
-- **Penjual**: buka `login.html`, pilih **Penjual**, masukkan email sungguhan,
-  klik **Kirim kode ke email**.
-  - Jika email template Supabase masih memakai magic link, klik tautan di email
-    untuk masuk (kamu akan dibalik ke dashboard penjual).
-  - Jika ingin kode 6 digit, ubah email template *Magic Link* di Supabase agar
-    memuat `{{ .Token }}`, lalu masukkan kode di halaman login.
-- Setelah masuk, buka `seller.html → Produk Saya → Tambah produk`.
-  Produk langsung tampil di halaman pembeli (Realtime + segar ulang tiap
+- Buka `login.html`, pilih **Masuk** atau **Daftar**, isi email, lalu kirim.
+- Setiap akun demo bisa membuka `seller.html` lewat menu **Saya → Dashboard
+  Penjual**, lalu menambah produk di **Produk Saya → Tambah produk**.
+- Produk langsung tampil di halaman pembeli (Realtime + segar ulang tiap
   menit / saat halaman dibuka).
+- Katalog sengaja kosong sampai penjual menambah produk.
 
 ## Catatan keamanan
 
-- RLS mengizinkan siapa pun **membaca** produk aktif, tetapi hanya penjual
-  yang **login** yang boleh menulis/menghapus produknya sendiri
-  (`owner_email = email dari JWT`).
+- Ini **mode demo**: RLS mengizinkan pembaca anon dan juga menulis/menghapus
+  produk oleh anon asalkan `owner_email` berisi `@`. Siapa pun bisa mengubah
+  katalog, jangan dipakai untuk toko sungguhan tanpa mengganti autentikasi.
+- Kunci publishable saja; jangan pernah taruh `service_role` di file statis.
 - Tidak ada data contoh, angka "terjual", rating, ulasan, atau pesanan palsu.

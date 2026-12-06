@@ -46,7 +46,8 @@
 
   const USER_KEY = 'npx_user';
   const TOKEN_KEY = 'npx_token';
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /* Akun demo: cukup ada tanda @, tidak perlu titik atau kata sandi. */
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+$/;
 
   class AuthError extends Error {
     constructor(message, code, status) {
@@ -196,7 +197,7 @@
     if (!EMAIL_RE.test(email)) {
       throw new AuthError('Format email belum benar.', 'invalid-email');
     }
-    if (password.length < CONFIG.demoPasswordMin) {
+    if (CONFIG.mode !== 'demo' && password.length < CONFIG.demoPasswordMin) {
       throw new AuthError('Password minimal ' + CONFIG.demoPasswordMin + ' karakter.', 'invalid-password');
     }
 
@@ -273,6 +274,7 @@
   window.NPXAuth = {
     config: CONFIG,
     login: login,
+    register: (email, options) => login(email, '', options),
     logout: logout,
     requestPasswordReset: requestPasswordReset,
     refreshUser: refreshUser,

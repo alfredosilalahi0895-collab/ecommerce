@@ -48,13 +48,11 @@
   }
 
   function renderGate() {
-    const needSupabase = isSeller && !(window.VSupa && window.VSupa.isSignedIn());
     root.innerHTML = `<div class="gate-card">
       <span class="seller-kicker">Ruang penjual</span>
       <h1 class="seller-title">Dashboard penjual</h1>
-      <p>Masuk dengan akun penjual untuk menambah produk, memperbarui harga dan stok, serta mengelola pesanan yang masuk.</p>
-      ${needSupabase ? '<p><strong>Produk disimpan ke database.</strong> Masuk dengan email penjual memakai kode dari email agar produkmu langsung muncul di akun pembeli.</p>' : ''}
-      <a class="btn btn-primary" href="login.html?role=seller&next=seller.html">Masuk sebagai penjual</a>
+      <p>Masuk atau daftar dengan alamat email untuk menambah produk, memperbarui harga dan stok, serta mengelola pesanan.</p>
+      <a class="btn btn-primary" href="login.html?next=seller.html">Masuk atau daftar</a>
       <a class="btn btn-outline" href="index.html">Kembali ke toko</a>
     </div>`;
   }
@@ -391,9 +389,9 @@
     document.addEventListener('npx:catalog-change', function () {
       if (tab === 'products' && $('#seller-panel', root)) renderPanel();
     });
-    /* Tunggu katalog Supabase siap sebelum memutuskan tampilan dashboard. */
+    /* Akun demo cukup tersimpan lokal; katalog Supabase tetap dimuat di latar. */
     Promise.resolve(window.VSupa && window.VSupa.ready).then(function () {
-      if (!isSeller || !(window.VSupa && window.VSupa.isSignedIn())) renderGate();
+      if (!isSeller) renderGate();
       else shell();
     }).catch(function () { renderGate(); });
   }

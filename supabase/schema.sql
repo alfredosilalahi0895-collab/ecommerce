@@ -69,6 +69,11 @@ grant select on public.shop_products to anon;
 grant select, insert, update, delete on public.shop_products to authenticated;
 grant select, insert on public.shop_orders to anon, authenticated;
 
+-- Mode akun demo: masuk/daftar cukup pakai email, tanpa sesi Supabase.
+-- Supaya produk tetap tersimpan, anon perlu menulis. Ini khusus demo,
+-- bukan pengamanan sungguhan: siapa pun bisa mengubah data katalog.
+grant insert, update, delete on public.shop_products to anon;
+
 -- Pembeli (dan siapa pun) boleh melihat produk aktif.
 drop policy if exists shop_products_read on public.shop_products;
 create policy shop_products_read on public.shop_products
@@ -91,6 +96,23 @@ drop policy if exists shop_products_delete on public.shop_products;
 create policy shop_products_delete on public.shop_products
   for delete to authenticated
   using (owner_email = (select auth.jwt() ->> 'email'));
+
+-- Tulisan dari akun demo (anon). Batasi hanya email berisi tanda @.
+drop policy if exists shop_products_demo_insert on public.shop_products;
+create policy shop_products_demo_insert on public.shop_products
+  for insert to anon
+  with check (owner_email ~ '^[^@[:space:]]+@[^@[:space:]]+$');
+
+drop policy if exists shop_products_demo_update on public.shop_products;
+create policy shop_products_demo_update on public.shop_products
+  for update to anon
+  using (true)
+  with check (owner_email ~ '^[^@[:space:]]+@[^@[:space:]]+$');
+
+drop policy if exists shop_products_demo_delete on public.shop_products;
+create policy shop_products_demo_delete on public.shop_products
+  for delete to anon
+  using (true);
 
 -- Order: pembeli boleh membuat pesanan, dan melihat pesanannya sendiri setelah login.
 drop policy if exists shop_orders_insert on public.shop_orders;
