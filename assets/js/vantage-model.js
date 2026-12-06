@@ -1,6 +1,6 @@
-/* NPX hero: buket snack sebagai model 3D low-poly.
-   Renderer kecil tanpa library — kotak permen + pembungkus kerucut,
-   bisa diputar dengan geser/panah, dan punya tampilan titik. */
+/* NPX hero: box pengiriman sebagai model 3D low-poly.
+   Renderer kecil tanpa library — karton terbuka yang bisa diisi produk apa pun,
+   bisa diputar dengan geser/panah, dan punya tampilan kerangka titik. */
 (function () {
   'use strict';
 
@@ -27,7 +27,7 @@
 
   var vertices = [], faces = [], rims = [];
 
-  function addBox(cx, cy, cz, sx, sy, sz, rotateY, rotateZ, color) {
+  function addBox(cx, cy, cz, sx, sy, sz, rotateY, rotateZ, color, rotateX) {
     var local = [];
     for (var zi = -1; zi <= 1; zi += 2) {
       for (var yi = -1; yi <= 1; yi += 2) {
@@ -39,11 +39,14 @@
     var base = vertices.length;
     var cyaw = Math.cos(rotateY), syaw = Math.sin(rotateY);
     var cz0 = Math.cos(rotateZ), sz0 = Math.sin(rotateZ);
+    var crx = Math.cos(rotateX || 0), srx = Math.sin(rotateX || 0);
     local.forEach(function (p) {
-      var x = p[0] * cyaw + p[2] * syaw;
-      var z = -p[0] * syaw + p[2] * cyaw;
-      var y = p[1] * cz0 - x * sz0;
-      x = p[1] * sz0 + x * cz0;
+      var y0 = p[1] * crx - p[2] * srx;
+      var z0 = p[1] * srx + p[2] * crx;
+      var x = p[0] * cyaw + z0 * syaw;
+      var z = -p[0] * syaw + z0 * cyaw;
+      var y = y0 * cz0 - x * sz0;
+      x = y0 * sz0 + x * cz0;
       vertices.push([cx + x, cy + y, cz + z]);
     });
     var quads = [
@@ -58,50 +61,40 @@
     });
   }
 
-  function buildBouquet() {
-    /* Pembungkus kerucut: bagian atas lebar, ujung bawah runcing. */
-    var n = 10, top = vertices.length, topRing = [];
-    for (var i = 0; i < n; i++) {
-      var a = i / n * Math.PI * 2;
-      topRing.push(top + i);
-      vertices.push([Math.cos(a) * 0.56, 0.82, Math.sin(a) * 0.56]);
-    }
-    var bottom = vertices.length;
-    for (var j = 0; j < n; j++) {
-      var b = j / n * Math.PI * 2;
-      vertices.push([Math.cos(b) * 0.12, -0.18, Math.sin(b) * 0.12]);
-    }
-    for (var k = 0; k < n; k++) {
-      var next = (k + 1) % n;
-      faces.push({
-        idx: [top + k, top + next, bottom + next, bottom + k],
-        color: shade(k % 2 ? '#2f7ce0' : '#245ca8', 0.66 + (k % 3) * 0.08)
-      });
-    }
-    topRing.push(top);
-    rims.push(topRing);
+  function buildParcel() {
+    var kraft = '#b98452', dark = '#8c5e36', light = '#d6a775';
 
-    /* Batang tipis di belakang bungkus. */
-    var bars = [
-      [-1.25, '#ffd23f'], [-0.85, '#ff6b1a'], [-0.45, '#6b3f2a'],
-      [0, '#f2e6c8'], [0.45, '#ff5fa2'], [0.85, '#2f7ce0'], [1.25, '#36c7a5']
-    ];
-    bars.forEach(function (bar) {
-      var a = bar[0];
-      var x = Math.sin(a) * 0.34;
-      var z = Math.cos(a) * 0.12;
-      var y = 1.14 + Math.cos(a) * 0.18;
-      addBox(x, y, z, 0.32, 0.86, 0.14, a * 0.5, -a * 0.55, bar[1]);
-      addBox(x + Math.sin(a) * 0.015, y - 0.05, z + 0.08, 0.32, 0.14, 0.02,
-        a * 0.5, -a * 0.55, '#f7f0d8');
+    /* Dasar dan empat dinding karton. */
+    addBox(0, -0.22, 0, 1.5, 0.09, 1.1, 0, 0, dark);
+    addBox(0, 0.20, 0.53, 1.5, 0.86, 0.08, 0, 0, kraft);
+    addBox(0, 0.20, -0.53, 1.5, 0.86, 0.08, 0, 0, dark);
+    addBox(0.71, 0.20, 0, 0.08, 0.86, 1.1, 0, 0, light);
+    addBox(-0.71, 0.20, 0, 0.08, 0.86, 1.1, 0, 0, kraft);
+
+    /* Empat flap dibuka ke luar. */
+    addBox(0, 0.70, 0.70, 1.5, 0.56, 0.06, 0, 0, light, 0.95);
+    addBox(0, 0.70, -0.70, 1.5, 0.56, 0.06, 0, 0, kraft, -0.95);
+    addBox(0.82, 0.70, 0, 0.56, 0.56, 1.1, 0, 0.95, kraft);
+    addBox(-0.82, 0.70, 0, 0.56, 0.56, 1.1, 0, -0.95, light);
+
+    /* Garis tepi atas: batas bukaan box. */
+    var rimBase = vertices.length;
+    [[-0.71, 0.63, -0.53], [0.71, 0.63, -0.53],
+     [0.71, 0.63, 0.53], [-0.71, 0.63, 0.53]].forEach(function (p) {
+      vertices.push(p);
     });
+    rims.push([rimBase, rimBase + 1, rimBase + 2, rimBase + 3, rimBase]);
 
-    /* Pita asam: satu pita melintang dan dua simpul kecil. */
-    addBox(0, 0.24, 0.42, 0.86, 0.11, 0.05, 0, 0, '#c9ff3d');
-    addBox(-0.15, 0.36, 0.44, 0.20, 0.13, 0.05, 0, 0.5, '#c9ff3d');
-    addBox(0.15, 0.36, 0.44, 0.20, 0.13, 0.05, 0, -0.5, '#c9ff3d');
+    /* Isi yang menyembul: box bisa membawa produk apa pun. */
+    addBox(0.10, 0.30, 0.08, 0.34, 0.58, 0.14, 0.3, -0.35, '#ff6b1a');
+    addBox(-0.30, 0.18, -0.12, 0.30, 0.34, 0.18, -0.4, 0.2, '#2f7ce0');
+
+    /* Lakban asam dan label pengiriman. */
+    addBox(0, 0.20, 0.58, 0.16, 0.86, 0.03, 0, 0, '#c9ff3d');
+    addBox(-0.35, 0.10, 0.59, 0.48, 0.28, 0.03, 0, 0, '#f4ebd6');
+    addBox(-0.35, 0.19, 0.61, 0.34, 0.05, 0.02, 0, 0, '#c9ff3d');
   }
-  buildBouquet();
+  buildParcel();
 
   function project(p) {
     var cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -137,8 +130,8 @@
         if (i === 0) ctx.moveTo(p[0], p[1]);
         else ctx.lineTo(p[0], p[1]);
       });
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#c9ff3d';
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(244, 235, 214, 0.45)';
       ctx.stroke();
     });
   }

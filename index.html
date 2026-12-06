@@ -20,7 +20,7 @@
       <div class="container vx-hero__grid">
         <div class="vx-copy">
           <h1 id="hero-head">Lihat lebih dekat.</h1>
-          <p class="lead">Putar buket snack, lalu bandingkan.</p>
+          <p class="lead">Kemasan fleksibel untuk semua produk.</p>
           <div class="vx-actions">
             <a class="btn" href="#vx-rak">Beli</a>
             <a class="btn btn-outline" href="#vx-banding">Banding</a>
@@ -28,7 +28,7 @@
         </div>
         <div class="vx-visual">
           <div class="vx-stage">
-            <canvas class="vx-model" data-vx-model-canvas tabindex="0" role="img" aria-label="Model 3D buket snack. Geser untuk memutar, atau pakai tombol panah."></canvas>
+            <canvas class="vx-model" data-vx-model-canvas tabindex="0" role="img" aria-label="Model 3D box pengiriman terbuka. Geser untuk memutar, atau pakai tombol panah."></canvas>
             <span class="vx-stage-hint" aria-hidden="true">Geser untuk memutar</span>
             <div class="vx-mode" data-vx-render aria-label="Tampilan model">
               <button type="button" data-vx-render="solid" aria-pressed="true">Model</button>
@@ -47,13 +47,7 @@
     <section id="vx-rak" aria-labelledby="rak-head">
       <div class="container vx-bar">
         <h2 class="vx-tagline" id="rak-head">Rak</h2>
-        <div class="vx-filter" role="group" aria-label="Saring rak">
-          <button type="button" data-vx-filter="semua" aria-pressed="true">Semua</button>
-          <button type="button" data-vx-filter="buket" aria-pressed="false">Buket Snack</button>
-          <button type="button" data-vx-filter="jajan" aria-pressed="false">Jajan</button>
-          <button type="button" data-vx-filter="oli" aria-pressed="false">Oli</button>
-          <button type="button" data-vx-filter="sparepart" aria-pressed="false">Sparepart</button>
-        </div>
+        <div class="vx-filter" id="vx-filter" role="group" aria-label="Saring rak" hidden></div>
         <div class="vx-arrows">
           <button type="button" class="vx-rail-btn" data-rail="prev" aria-label="Geser rak ke kiri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
           <button type="button" class="vx-rail-btn" data-rail="next" aria-label="Geser rak ke kanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>

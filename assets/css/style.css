@@ -995,5 +995,6 @@ main > section.vx-ticker { padding-top: 0; overflow: hidden; background: var(--c
 .seller-image-opt img { border: var(--rule-bar) solid var(--color-rule); }
 
 @media (max-width: 40rem) {
-  .vx-stage .vx-mode[data-vx-render] { bottom: calc(var(--space-md) + 68px); }
+  .vx-stage .vx-mode[data-vx-render] { top: var(--space-md); right: var(--space-md); bottom: auto; left: auto; }
+  .vx-stage-hint { top: auto; bottom: var(--space-md); }
 }

@@ -217,16 +217,46 @@
   function money(n) { return 'Rp' + new Intl.NumberFormat('id-ID').format(Number(n) || 0); }
   function rack() {
     var host = $('#vx-rack');
+    var bar = $('#vx-filter');
     if (!host || !window.VSupa) return;
     var filter = 'semua';
     var rows = [];
+    var LABELS = {
+      buket: 'Buket Snack', jajan: 'Jajan & Cokelat', oli: 'Oli & Cairan',
+      sparepart: 'Sparepart', aksesoris: 'Helm & Aksesoris', jasa: 'Jasa Bengkel'
+    };
+    function label(key) {
+      if (LABELS[key]) return LABELS[key];
+      return String(key).replace(/[-_]/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+    function renderFilters() {
+      if (!bar) return;
+      bar.textContent = '';
+      var categories = [];
+      rows.forEach(function (r) {
+        var key = String(r.category || 'buket');
+        if (categories.indexOf(key) === -1) categories.push(key);
+      });
+      bar.hidden = categories.length === 0;
+      if (categories.indexOf(filter) === -1 && filter !== 'semua') filter = 'semua';
+      ['semua'].concat(categories).forEach(function (key) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-vx-filter', key);
+        btn.setAttribute('aria-pressed', String(key === filter));
+        btn.textContent = key === 'semua' ? 'Semua' : label(key);
+        bar.appendChild(btn);
+      });
+    }
     function render() {
       host.textContent = '';
-      var shown = rows.filter(function (r) { return filter === 'semua' || r.category === filter; });
+      var shown = rows.filter(function (r) {
+        return filter === 'semua' || String(r.category || 'buket') === filter;
+      });
       if (!shown.length) {
         var p = document.createElement('p');
         p.className = 'vx-note';
-        p.textContent = 'Rakkosong. Tambahkan produk dari dashboard penjual.';
+        p.textContent = 'Belum ada produk. Tambahkan dari dashboard penjual.';
         host.appendChild(p);
         return;
       }
@@ -261,17 +291,26 @@
         host.appendChild(card);
       });
     }
-    $$('[data-vx-filter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+    function update(data) {
+      rows = data || [];
+      renderFilters();
+      render();
+    }
+    if (bar) {
+      bar.addEventListener('click', function (event) {
+        var btn = event.target.closest('button[data-vx-filter]');
+        if (!btn || !bar.contains(btn)) return;
         filter = btn.getAttribute('data-vx-filter');
-        $$('[data-vx-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        Array.prototype.forEach.call(bar.querySelectorAll('button[data-vx-filter]'), function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
         render();
       });
+    }
+    document.addEventListener('npx:catalog-change', function () {
+      Promise.resolve(window.VSupa.getProducts()).then(update).catch(function () {});
     });
-    window.VSupa.ready.then(function () { return window.VSupa.getProducts(); }).then(function (data) {
-      rows = data || [];
-      render();
-    });
+    window.VSupa.ready.then(function () { return window.VSupa.getProducts(); }).then(update);
   }
 
   /* ---------- scanned wordmark in the mast ---------- */

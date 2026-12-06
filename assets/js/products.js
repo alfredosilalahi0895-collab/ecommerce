@@ -69,15 +69,26 @@
 
   function buildCategoryFilters() {
     const counts = {};
-    D.products.forEach(p => { counts[p.type] = (counts[p.type] || 0) + 1; });
+    D.products.forEach(p => {
+      const id = String(p.type || 'buket');
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    const ids = Object.keys(counts);
     const box = $('#filter-cats');
     if (!box) return;
-    box.innerHTML = D.categories.map(cat => `
+    if (!ids.length) {
+      box.innerHTML = '<p class="small muted">Belum ada kategori.</p>';
+      return;
+    }
+    box.innerHTML = ids.map(id => {
+      const known = D.categories.find(c => c.id === id);
+      return `
       <label class="filter-check">
-        <input type="checkbox" name="cat" value="${cat.id}">
-        ${cat.icon} ${escapeHTML(cat.label)}
-        <span class="count">${counts[cat.id] || 0}</span>
-      </label>`).join('');
+        <input type="checkbox" name="cat" value="${escapeHTML(id)}">
+        ${known ? known.icon : '📦'} ${escapeHTML(known ? known.label : id)}
+        <span class="count">${counts[id]}</span>
+      </label>`;
+    }).join('');
   }
 
   function readStateFromURL() {
@@ -85,7 +96,7 @@
     state.q = (params.get('q') || '').trim();
     state.sort = params.get('sort') || 'popular';
     (params.get('cat') || '').split(',').filter(Boolean).forEach(id => {
-      if (D.categories.some(c => c.id === id)) state.cats.add(id);
+      state.cats.add(id);
     });
     state.shop = params.get('shop') || '';
     state.min = params.get('min') !== null ? Number(params.get('min')) : null;
@@ -298,5 +309,8 @@
   readStateFromURL();
   writeForm();
   render();
-  document.addEventListener('npx:catalog-change', render);
+  document.addEventListener('npx:catalog-change', function () {
+    buildCategoryFilters();
+    render();
+  });
 })();
