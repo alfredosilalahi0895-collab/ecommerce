@@ -33,6 +33,13 @@
               <input id="login-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com" required>
               <span class="field-error">Tulis alamat yang berisi tanda @.</span>
             </div>
+            <div class="auth-role-pick" role="group" aria-label="Jenis akun">
+              <span class="auth-role-label">Pakai akun ini untuk</span>
+              <div class="auth-role-buttons">
+                <button type="button" class="auth-role-btn is-active" data-role="buyer" aria-pressed="true">Belanja</button>
+                <button type="button" class="auth-role-btn" data-role="seller" aria-pressed="false">Berjualan</button>
+              </div>
+            </div>
             <div class="auth-error" id="login-error" role="alert" hidden></div>
             <button class="btn auth-submit" type="submit" id="login-submit">Masuk</button>
           </form>

@@ -43,13 +43,26 @@
     }
   };
 
+  const ROLE_INTRO = {
+    buyer: {
+      login: 'Pakai email yang biasa kamu pakai. Kami langsung mengenali akunmu.',
+      register: 'Buat akun untuk berbelanja. Cukup email, tanpa kata sandi.'
+    },
+    seller: {
+      login: 'Pakai email tokomu untuk mengelola produk dan pesanan.',
+      register: 'Buat akun penjual untuk mengelola katalog. Cukup email, tanpa kata sandi.'
+    }
+  };
+
   let mode = 'login';
+  let role = 'buyer';
 
   function safeNext() {
     const next = getParam('next', '').trim();
-    if (!next) return 'index.html';
+    if (!next) return role === 'seller' ? 'seller.html' : 'index.html';
     if (/^[a-z][a-z0-9+.-]*:/i.test(next) || /^[\\/]{2}/.test(next)) return 'index.html';
     if (next.indexOf('login.html') === 0) return 'index.html';
+    if (next.indexOf('seller.html') === 0 && role !== 'seller') return 'index.html';
     return next;
   }
 
@@ -82,7 +95,7 @@
     const copy = COPY[next];
     const register = next === 'register';
     title.textContent = copy.title;
-    intro.textContent = copy.intro;
+    intro.textContent = ROLE_INTRO[role][next];
     footText.textContent = copy.foot;
     footBtn.textContent = copy.footBtn;
     submitBtn.textContent = copy.button;
@@ -93,6 +106,17 @@
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
     });
+    hideError();
+  }
+
+  function applyRole(next) {
+    role = next === 'seller' ? 'seller' : 'buyer';
+    Array.prototype.forEach.call(document.querySelectorAll('.auth-role-btn'), btn => {
+      const active = btn.dataset.role === role;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    intro.textContent = ROLE_INTRO[role][mode];
     hideError();
   }
 
@@ -109,6 +133,10 @@
     });
   });
 
+  Array.prototype.forEach.call(document.querySelectorAll('.auth-role-btn'), btn => {
+    btn.addEventListener('click', () => applyRole(btn.dataset.role));
+  });
+
   footBtn.addEventListener('click', () => {
     const next = mode === 'login' ? 'register' : 'login';
     applyMode(next);
@@ -120,6 +148,7 @@
   const prefill = getParam('email', '');
   if (prefill) emailInput.value = prefill;
   applyMode('login');
+  applyRole(getParam('role', '') === 'seller' ? 'seller' : 'buyer');
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -135,9 +164,7 @@
 
     setLoading(true);
     try {
-      /* Peran penjual dibuka untuk semua akun demo agar satu akun bisa
-         berbelanja sekaligus mengelola katalog. */
-      const result = await Auth.login(email, '', { remember: true, role: 'seller' });
+      const result = await Auth.login(email, '', { remember: true, role: role });
       setUser(result.user);
       const first = escapeHTML((result.user.name || 'kak').split(' ')[0] || 'kak');
       toast(COPY[mode].ok + first + '!', 'success');

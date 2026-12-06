@@ -35,10 +35,14 @@ window.NPX_CONFIG = {
 
 ## 5. Login dan daftar
 
-Halaman `login.html` hanya punya dua pilihan: **Masuk** dan **Daftar**.
-Keduanya cukup memasukkan alamat email yang berisi tanda `@` — tanpa kata
-sandi dan tanpa kode OTP. Sesi akun disimpan di browser, sedangkan produk dan
-pesanan tetap ditulis ke Supabase.
+Halaman `login.html` punya dua pilihan: **Masuk** dan **Daftar**, lalu di bawah
+kolom email ada pilihan peran: **Belanja** (default) atau **Berjualan**. Cukup
+memasukkan alamat email yang berisi tanda `@` — tanpa kata sandi dan tanpa kode
+OTP. Sesi akun disimpan di browser, sedangkan produk dan pesanan tetap ditulis
+ke Supabase.
+
+Akun **Belanja** tidak melihat menu dashboard penjual. Pilih **Berjualan**
+untuk membuka `seller.html`; peran bisa diganti dengan masuk ulang.
 
 Karena tidak memakai magic link, pengaturan *Redirect URLs* tidak diperlukan
 untuk alur ini.

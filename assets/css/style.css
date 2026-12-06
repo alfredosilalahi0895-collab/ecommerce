@@ -623,6 +623,12 @@ main > section.vx-hero { padding-top: 0; }
 .auth-aside img { width: 100%; max-height: 560px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 60%; border: var(--rule-bar) solid var(--color-ink); box-shadow: 8px 8px 0 var(--color-accent); }
 .auth-aside p { margin: 0; max-width: 32ch; color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.45; }
 .auth-error { min-height: 1lh; }
+.auth-role-pick { display: grid; gap: var(--space-xs); }
+.auth-role-label { color: var(--color-muted); font-size: var(--text-sm); }
+.auth-role-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
+.auth-role-btn { min-height: 44px; border: var(--rule-bar) solid var(--color-rule-2); background: transparent; color: var(--color-ink-2); font: 700 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+.auth-role-btn.is-active { background: var(--color-paper-3); border-color: var(--color-ink); color: var(--color-ink); }
+.auth-role-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .auth-logged { display: grid; gap: var(--space-md); }
 .auth-logged-links { display: grid; gap: var(--space-xs); }
 .auth-role-badge { justify-self: start; padding: var(--space-2xs) var(--space-sm); border: var(--rule-bar) solid var(--color-accent-2); color: var(--color-accent-2); font-size: var(--text-xs); }

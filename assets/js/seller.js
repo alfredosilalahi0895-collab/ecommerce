@@ -51,8 +51,8 @@
     root.innerHTML = `<div class="gate-card">
       <span class="seller-kicker">Ruang penjual</span>
       <h1 class="seller-title">Dashboard penjual</h1>
-      <p>Masuk atau daftar dengan alamat email untuk menambah produk, memperbarui harga dan stok, serta mengelola pesanan.</p>
-      <a class="btn btn-primary" href="login.html?next=seller.html">Masuk atau daftar</a>
+      <p>Masuk atau daftar sebagai penjual untuk menambah produk, memperbarui harga dan stok, serta mengelola pesanan.</p>
+      <a class="btn btn-primary" href="login.html?role=seller&next=seller.html">Masuk sebagai penjual</a>
       <a class="btn btn-outline" href="index.html">Kembali ke toko</a>
     </div>`;
   }
