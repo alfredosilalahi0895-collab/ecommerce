@@ -1,4 +1,4 @@
-/* Orders page — riwayat, status, lacak paket, dan ulasan */
+/* Orders page, riwayat, status, lacak paket, dan ulasan */
 (function () {
   'use strict';
 
@@ -40,7 +40,7 @@
       </a>
       <div class="order-item-main">
         <strong>${escapeHTML(item.product.name)}</strong>
-        <small>${escapeHTML(item.variant)} · ${item.qty}x</small>
+        <small>${escapeHTML(item.variant)}, ${item.qty}x</small>
       </div>
       <div class="order-item-price">${rupiah(item.price * item.qty)}</div>
     </div>`;
@@ -77,13 +77,13 @@
     return `<article class="card order-card">
       <div class="order-head">
         <span class="order-shop">${icons.bag} ${escapeHTML(shopName)} <span class="mall-badge">${escapeHTML(badge)}</span></span>
-        <span class="order-date">${escapeHTML(order.id)} · ${formatDate(order.date)}</span>
+        <span class="order-date">${escapeHTML(order.id)}, ${formatDate(order.date)}</span>
         <span class="order-status order-status--${status.tone}"><i></i>${escapeHTML(status.label)}</span>
       </div>
       <div class="order-body">${items.map(orderItemHTML).join('')}</div>
       <div class="order-total"><span>Total ${items.length} produk</span><strong>${rupiah(order.total || 0)}</strong></div>
       <div class="order-foot">
-        <span class="order-note">${icons.truck} ${escapeHTML(order.shipping || 'Pengiriman reguler')}${order.tracking ? ' · ' + escapeHTML(order.tracking) : ''}</span>
+        <span class="order-note">${icons.truck} ${escapeHTML(order.shipping || 'Pengiriman reguler')}${order.tracking ? ', ' + escapeHTML(order.tracking) : ''}</span>
         ${orderActions(order)}
       </div>
     </article>`;
@@ -103,7 +103,7 @@
     return `<div class="card empty-state">
       <div class="empty-art">📦</div>
       <h2>${hasOrders ? 'Tidak ada pesanan di tab ini' : 'Belum ada pesanan'}</h2>
-      <p>${hasOrders ? 'Coba lihat tab lain untuk menemukan pesananmu.' : 'Setelah checkout, pesananmu akan muncul di sini lengkap dengan status pengiriman dan nomor resi.'}</p>
+      <p>${hasOrders ? 'Lihat tab lain.' : 'Pesanan muncul di sini setelah checkout.'}</p>
       ${hasOrders
         ? '<button class="btn btn-primary" type="button" data-tab="semua">Lihat Semua Pesanan</button>'
         : '<a class="btn btn-primary" href="products.html">Mulai Belanja</a>'}
@@ -164,20 +164,20 @@
       </div>
       <div class="modal-section">
         <h3>Produk</h3>
-        ${items.map(item => `<div class="modal-kv"><span>${escapeHTML(item.product.name)} · ${escapeHTML(item.variant)} × ${item.qty}</span><strong>${rupiah(item.price * item.qty)}</strong></div>`).join('')}
+        ${items.map(item => `<div class="modal-kv"><span>${escapeHTML(item.product.name)}, ${escapeHTML(item.variant)} × ${item.qty}</span><strong>${rupiah(item.price * item.qty)}</strong></div>`).join('')}
         <div class="modal-kv"><span>Ongkir</span><strong>${order.shippingCost ? rupiah(order.shippingCost) : 'Gratis'}</strong></div>
         <div class="modal-kv"><span>Diskon</span><strong>${order.discount ? '-' + rupiah(order.discount) : rupiah(0)}</strong></div>
         <div class="modal-kv"><span>Total</span><strong>${rupiah(order.total || 0)}</strong></div>
       </div>
       <div class="modal-section">
         <h3>Pembayaran & pengiriman</h3>
-        <div class="modal-kv"><span>Pembayaran</span><strong>${escapeHTML(order.payment || '—')}</strong></div>
-        <div class="modal-kv"><span>Pengiriman</span><strong>${escapeHTML(order.shipping || '—')}</strong></div>
+        <div class="modal-kv"><span>Pembayaran</span><strong>${escapeHTML(order.payment || ' ')}</strong></div>
+        <div class="modal-kv"><span>Pengiriman</span><strong>${escapeHTML(order.shipping || ' ')}</strong></div>
         ${order.tracking ? `<div class="tracking-no">${escapeHTML(order.tracking)}<span class="muted">${escapeHTML(order.courier || '')}</span></div>` : ''}
       </div>
       <div class="modal-section">
         <h3>Alamat pengiriman</h3>
-        <p class="modal-text"><strong>${escapeHTML(address.name || '—')}</strong><br>${escapeHTML(address.phone || '')}<br>${escapeHTML(address.address || '')}<br>${escapeHTML([address.city, address.province, address.postal].filter(Boolean).join(', '))}</p>
+        <p class="modal-text"><strong>${escapeHTML(address.name || ' ')}</strong><br>${escapeHTML(address.phone || '')}<br>${escapeHTML(address.address || '')}<br>${escapeHTML([address.city, address.province, address.postal].filter(Boolean).join(', '))}</p>
       </div>
       ${order.note ? `<div class="modal-section"><h3>Catatan</h3><p class="modal-text">${escapeHTML(order.note)}</p></div>` : ''}`;
 

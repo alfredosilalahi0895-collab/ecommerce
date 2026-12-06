@@ -1,4 +1,4 @@
-/* Shop page — profil toko, voucher, produk, dan tentang toko */
+/* Shop page, profil toko, voucher, produk, dan tentang toko */
 (function () {
   'use strict';
 
@@ -18,7 +18,7 @@
         <a class="btn btn-outline" href="products.html">Semua Produk</a>
       </div>
     </div>`;
-    document.title = 'Toko tidak ditemukan — NPX E-Commerce';
+    document.title = 'Toko tidak ditemukan, NPX E-Commerce';
     return;
   }
 
@@ -27,7 +27,7 @@
   const follows = store.get('npx_follows', []);
   let followed = follows.indexOf(shop.id) !== -1;
 
-  document.title = shop.name + ' — NPX E-Commerce';
+  document.title = shop.name + ', NPX E-Commerce';
   const crumb = $('#shop-breadcrumb');
   if (crumb) {
     crumb.innerHTML = '<a href="index.html">Beranda</a><span>›</span><a href="products.html">Toko</a><span>›</span><span class="current">' + escapeHTML(shop.name) + '</span>';
@@ -37,7 +37,7 @@
     <section class="shop-hero fade-up">
       <div class="shop-banner${shop.id === 'bengkel' ? ' shop-banner--bengkel' : ''}">
         <div class="shop-banner-copy">
-          <span class="shop-kicker">${escapeHTML(shop.tagline)} · Sejak ${shop.since}</span>
+          <span class="shop-kicker">${escapeHTML(shop.tagline)}, Sejak ${shop.since}</span>
           <h1>${escapeHTML(shop.name)}</h1>
           <p>${escapeHTML(shop.description)}</p>
         </div>
@@ -50,7 +50,7 @@
         <span class="shop-avatar">${initial}</span>
         <div class="shop-info">
           <h2>${escapeHTML(shop.name)} <span class="mall-badge">${escapeHTML(shop.badge)}</span></h2>
-          <div class="shop-sub">${icons.pin} ${escapeHTML(shop.location)} · ${escapeHTML(shop.tagline)}</div>
+          <div class="shop-sub">${icons.pin} ${escapeHTML(shop.location)}, ${escapeHTML(shop.tagline)}</div>
           <div class="shop-stats">
             <div class="shop-stat"><strong>${shop.rating}</strong><span>Rating toko</span></div>
             <div class="shop-stat"><strong>${shop.ratingCount.toLocaleString('id-ID')}</strong><span>Ulasan</span></div>
@@ -66,7 +66,7 @@
 
       <div class="shop-vouchers">
         ${shop.vouchers.map(voucher => `
-          <span class="shop-voucher-chip">🎟️ ${escapeHTML(voucher.code)} · ${escapeHTML(voucher.label)}
+          <span class="shop-voucher-chip">🎟️ ${escapeHTML(voucher.code)}, ${escapeHTML(voucher.label)}
             <button type="button" data-copy="${escapeHTML(voucher.code)}">Salin</button>
           </span>`).join('')}
       </div>
@@ -96,7 +96,7 @@
       <div class="pdp-spec-table">
         <div class="pdp-spec-row"><span>Lokasi</span><span>${escapeHTML(shop.location)}</span></div>
         <div class="pdp-spec-row"><span>Bergabung</span><span>Sejak ${shop.since}</span></div>
-        <div class="pdp-spec-row"><span>Jam operasional</span><span>Senin–Sabtu · 08.00–20.00</span></div>
+        <div class="pdp-spec-row"><span>Jam operasional</span><span>Senin-Sabtu, 08.00-20.00</span></div>
         <div class="pdp-spec-row"><span>Respons chat</span><span>${escapeHTML(shop.response)}</span></div>
         <div class="pdp-spec-row"><span>Voucher toko</span><span>${shop.vouchers.map(v => escapeHTML(v.code)).join(', ')}</span></div>
       </div>
@@ -133,4 +133,27 @@
       if (aboutSection) aboutSection.hidden = target !== 'about';
     });
   });
+
+  /* Katalog toko ikut berubah saat penjual menambah produk. */
+  function paintProducts() {
+    const list = D.shopProducts(shop.id);
+    const section = $('#shop-products');
+    if (section) {
+      section.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2 class="section-title"><span class="title-ico">🛍️</span> Produk ${escapeHTML(shop.name)}</h2>
+            <p class="section-sub">Semua produk pilihan dari toko ini.</p>
+          </div>
+          <span class="pill pill--orange">${list.length} produk</span>
+        </div>
+        ${list.length
+          ? `<div class="product-grid">${list.map(productCard).join('')}</div>`
+          : '<div class="card empty-state"><div class="empty-art">📦</div><h2>Belum ada produk</h2><p>Toko ini belum menambahkan produk.</p></div>'}`;
+    }
+    const tab = $('[data-shop-tab="products"]');
+    if (tab) tab.textContent = `Produk (${list.length})`;
+  }
+  document.addEventListener('npx:catalog-change', paintProducts);
+  Promise.resolve(window.VSupa && window.VSupa.ready).then(paintProducts).catch(function () {});
 })();

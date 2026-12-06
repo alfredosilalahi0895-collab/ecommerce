@@ -1,8 +1,8 @@
-/* Login page — validasi form + integrasi NPXAuth */
+/* Login page, validasi form + integrasi NPXAuth */
 (function () {
   'use strict';
 
-  const { $, setUser, toast, escapeHTML, getParam, openModal } = window.NPX;
+  const { $, setUser, toast, escapeHTML, getParam, openModal, logout } = window.NPX;
   const Auth = window.NPXAuth;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -12,6 +12,17 @@
     const view = $('#auth-view');
     const form = $('#login-form');
     if (!view || !form || !Auth) return;
+
+    /* Kembali dari magic link Supabase: sesi sudah aktif, lanjut ke dashboard. */
+    if (window.VSupa && getParam('role') === 'seller') {
+      Promise.resolve(window.VSupa.ready).then(function () {
+        if (!window.VSupa.isSignedIn()) return;
+        const email = window.VSupa.currentEmail();
+        setUser({ name: (email || '').split('@')[0] || 'Penjual', email: email, role: 'seller', provider: 'supabase' });
+        const next = safeNext();
+        location.href = next && next !== 'index.html' ? next : 'seller.html';
+      }).catch(function () {});
+    }
 
     const user = Auth.getUser();
     if (user) {
@@ -27,11 +38,21 @@
     const demoBox = $('#auth-demo');
     const forgotBtn = $('#forgot-password');
     const toggleBtn = $('[data-toggle-password]');
+    const otpField = $('#otp-field');
+    const otpInput = $('#login-otp');
+    const sendBtn = $('#send-otp');
+    const hint = $('#seller-hint');
+    const passwordField = $('[data-field="password"]');
+    const roleInputs = Array.from(document.querySelectorAll('input[name="role"]'));
+    let codeSent = false;
 
     if (demoBox && !Auth.isDemo()) demoBox.hidden = true;
 
     const prefill = getParam('email', '');
     if (prefill) emailInput.value = prefill;
+    const wantedRole = getParam('role', '') === 'seller' ? 'seller' : 'buyer';
+    const roleInput = $('input[name="role"][value="' + wantedRole + '"]');
+    if (roleInput) roleInput.checked = true;
 
     const fieldOf = name => $('[data-field="' + name + '"]');
     const errorOf = name => $('.field-error', fieldOf(name));
@@ -80,9 +101,33 @@
       return valid;
     }
 
+    function isSellerRole() {
+      const checked = $('input[name="role"]:checked');
+      return Boolean(checked && checked.value === 'seller');
+    }
+
+    function syncRoleUI() {
+      const seller = isSellerRole();
+      if (otpField) otpField.hidden = !seller || !codeSent;
+      if (sendBtn) sendBtn.hidden = !seller || codeSent;
+      if (hint) hint.hidden = !seller;
+      if (demoBox) demoBox.hidden = seller || !Auth.isDemo();
+      if (forgotBtn) forgotBtn.hidden = seller;
+      if (passwordField) passwordField.hidden = true;
+      if (submitBtn) submitBtn.textContent = seller ? (codeSent ? 'Verifikasi kode' : 'Kirim kode ke email') : 'Masuk';
+      hideError();
+    }
+
+    roleInputs.forEach(input => input.addEventListener('change', () => {
+      codeSent = false;
+      syncRoleUI();
+    }));
+    syncRoleUI();
+
     function setLoading(loading) {
       submitBtn.disabled = loading;
-      submitBtn.textContent = loading ? 'Memproses…' : 'Masuk';
+      submitBtn.textContent = loading ? 'Memproses…'
+        : (isSellerRole() ? (codeSent ? 'Verifikasi kode' : 'Kirim kode ke email') : 'Masuk');
     }
 
     function safeNext() {
@@ -117,27 +162,74 @@
       });
     }
 
+    if (sendBtn) sendBtn.addEventListener('click', () => form.requestSubmit());
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!validate()) return;
+      const email = emailInput.value.trim();
+      const seller = isSellerRole();
       setLoading(true);
       hideError();
       try {
-        const result = await Auth.login(
-          emailInput.value.trim(),
-          passwordInput.value,
-          { remember: rememberInput.checked }
-        );
+        if (seller) {
+          if (!window.VSupa || !window.VSupa.online) {
+            showError('Supabase belum terhubung. Isi Project URL dan publishable key di assets/js/npx-config.js.');
+            return;
+          }
+          await window.VSupa.ready;
+          if (!codeSent) {
+            const sent = await window.VSupa.signInSeller(email);
+            if (!sent.ok) { showError(sent.error || 'Gagal mengirim kode. Coba lagi.'); return; }
+            codeSent = true;
+            if (otpField) otpField.hidden = false;
+            if (sendBtn) sendBtn.hidden = true;
+            submitBtn.textContent = 'Verifikasi kode';
+            toast('Kode dikirim ke ' + escapeHTML(email) + '. Masukkan kodenya di atas.', 'success');
+            if (otpInput) otpInput.focus();
+            return;
+          }
+          const token = otpInput ? otpInput.value.trim() : '';
+          if (token.length < 6) { showError('Masukkan kode 6 digit yang dikirim ke emailmu.'); return; }
+          const verified = await window.VSupa.verifySeller(email, token);
+          if (!verified.ok) { showError(verified.error || 'Kode tidak valid.'); return; }
+          const next = safeNext();
+          toast('Berhasil masuk sebagai penjual.', 'success');
+          setTimeout(() => { location.href = next && next !== 'index.html' ? next : 'seller.html'; }, 400);
+          return;
+        }
+
+        const result = await Auth.login(email, passwordInput.value, {
+          remember: rememberInput.checked, role: 'buyer'
+        });
         setUser(result.user);
-        toast('Berhasil masuk. Selamat datang, ' + escapeHTML((result.user.name || '').split(' ')[0] || 'kak') + '!', 'success');
+        toast('Berhasil masuk sebagai pembeli. Selamat datang, ' + escapeHTML((result.user.name || '').split(' ')[0] || 'kak') + '!', 'success');
         setTimeout(() => { location.href = safeNext(); }, 650);
       } catch (err) {
         showError(err && err.message ? err.message : 'Gagal masuk. Coba lagi.');
+      } finally {
         setLoading(false);
       }
     });
 
-    forgotBtn.addEventListener('click', () => openForgotModal(emailInput.value.trim()));
+    if (forgotBtn) forgotBtn.addEventListener('click', async () => {
+      const address = emailInput.value.trim();
+      if (!EMAIL_RE.test(address)) {
+        setFieldError('email', 'Masukkan alamat email yang valid.');
+        emailInput.focus();
+        return;
+      }
+      forgotBtn.disabled = true;
+      forgotBtn.textContent = 'Mengirim…';
+      try {
+        if (window.VSupa) await window.VSupa.ready;
+        const result = window.VSupa && window.VSupa.online ? await window.VSupa.sendOtp(address) : { ok: false };
+        toast(result.ok ? 'Kode dikirim ke ' + address + '.' : 'Supabase belum terhubung. Pakai tombol Masuk untuk akun demo.', result.ok ? 'success' : 'info');
+      } finally {
+        forgotBtn.disabled = false;
+        forgotBtn.textContent = 'Kirim kode ke email sungguhan';
+      }
+    });
 
     function openForgotModal(defaultEmail) {
       const modal = openModal({
@@ -202,17 +294,27 @@
     const name = escapeHTML(user.name || 'Pengguna NPX');
     const email = escapeHTML(user.email || '');
     const initial = escapeHTML(String(user.name || 'N').trim().charAt(0).toUpperCase() || 'N');
+    const seller = user.role === 'seller';
     view.innerHTML = `
       <div class="auth-logged">
         <span class="avatar">${initial}</span>
         <h1>Halo, ${name}!</h1>
         <p>${email || 'Kamu sudah masuk ke akun NPX.'}</p>
+        <span class="auth-role-badge">${seller ? 'Akun penjual' : 'Akun pembeli'}</span>
         <div class="auth-logged-links">
-          <a class="btn btn-primary btn-block" href="index.html">Lanjut belanja</a>
-          <a class="btn btn-outline btn-block" href="products.html">Jelajahi semua produk</a>
+          ${seller
+            ? '<a class="btn btn-primary btn-block" href="seller.html">Buka dashboard penjual</a>'
+            : '<a class="btn btn-primary btn-block" href="index.html">Lanjut belanja</a><a class="btn btn-outline btn-block" href="products.html">Jelajahi semua produk</a>'}
+          <button class="btn btn-outline btn-block" type="button" data-switch-role="${seller ? 'buyer' : 'seller'}">${seller ? 'Masuk sebagai pembeli' : 'Masuk sebagai penjual'}</button>
           <button class="btn btn-ghost btn-block" type="button" data-logout>Keluar dari akun</button>
         </div>
       </div>`;
+    const switchBtn = view.querySelector('[data-switch-role]');
+    if (switchBtn) switchBtn.addEventListener('click', () => {
+      const next = switchBtn.getAttribute('data-switch-role');
+      logout();
+      location.href = 'login.html?role=' + next;
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

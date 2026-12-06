@@ -1,4 +1,4 @@
-/* Order success page — ringkasan pembayaran dan pengiriman */
+/* Order success page, ringkasan pembayaran dan pengiriman */
 (function () {
   'use strict';
 
@@ -20,7 +20,7 @@
       <p>Tautan pesanan tidak valid atau pesanan sudah tidak tersedia. Buka halaman pesanan untuk melihat riwayatmu.</p>
       <a class="btn btn-primary" href="orders.html">Lihat Pesanan Saya</a>
     </div>`;
-    document.title = 'Pesanan tidak ditemukan — NPX E-Commerce';
+    document.title = 'Pesanan tidak ditemukan, NPX E-Commerce';
     return;
   }
 
@@ -33,7 +33,7 @@
     return { ...item, product: product };
   }).filter(Boolean);
 
-  document.title = 'Pesanan ' + order.id + ' — NPX E-Commerce';
+  document.title = 'Pesanan ' + order.id + ', NPX E-Commerce';
   root.innerHTML = `<div class="success-card" id="success-card">
     <div class="success-check">${icons.check}</div>
     <h1>Pesanan berhasil dibuat!</h1>
@@ -50,7 +50,7 @@
       </div>
       <div class="success-box">
         <h3>Alamat pengiriman</h3>
-        <p><strong>${escapeHTML(address.name || '—')}</strong><br>
+        <p><strong>${escapeHTML(address.name || ' ')}</strong><br>
           ${escapeHTML(address.phone || '')}<br>
           ${escapeHTML(address.address || '')}<br>
           ${escapeHTML([address.city, address.province, address.postal].filter(Boolean).join(', '))}</p>
@@ -62,7 +62,7 @@
       ${items.map(item => `
         <div class="success-item">
           <span class="ci-art"><img src="${escapeHTML(productImage(item.product))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'"></span>
-          <span class="name">${escapeHTML(item.product.name)}<span>${escapeHTML(item.variant)} · ${item.qty}x</span></span>
+          <span class="name">${escapeHTML(item.product.name)}<span>${escapeHTML(item.variant)}, ${item.qty}x</span></span>
           <span class="amount">${rupiah(item.price * item.qty)}</span>
         </div>`).join('')}
       <div class="summary-row" style="margin-top:8px"><span>Subtotal</span><strong>${rupiah(order.subtotal || 0)}</strong></div>
@@ -75,7 +75,7 @@
       <a class="btn btn-primary" href="orders.html">Lihat Pesanan Saya</a>
       <a class="btn btn-outline" href="products.html">Belanja Lagi</a>
     </div>
-    <p class="success-foot">Dibuat ${formatDate(order.date, true)} · ${escapeHTML(order.shipping || 'Pengiriman reguler')}. Semua transaksi di situs ini adalah simulasi.</p>
+    <p class="success-foot">Dibuat ${formatDate(order.date, true)}, ${escapeHTML(order.shipping || 'Pengiriman reguler')}. Semua transaksi di situs ini adalah simulasi.</p>
   </div>`;
 
   const copyOrder = $('[data-copy-order]');
@@ -91,7 +91,7 @@
       return `<p><strong>${escapeHTML(payment)}</strong></p>
         <p class="muted" style="font-size:10.5px;margin-top:4px">Nomor Virtual Account</p>
         <div class="success-va">${escapeHTML(order.vaNumber || '8808 0000 0000 0000')}<button type="button" data-copy-va aria-label="Salin nomor VA">⧉</button></div>
-        <p class="muted" style="font-size:10.5px">a.n. NPX E-Commerce · Bayar sebelum 24 jam.</p>`;
+        <p class="muted" style="font-size:10.5px">a.n. NPX E-Commerce, Bayar sebelum 24 jam.</p>`;
     }
     if (paymentId === 'qris') {
       return `<p><strong>${escapeHTML(payment)}</strong></p>

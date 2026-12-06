@@ -1,5 +1,5 @@
 /* ============================================================
-   NPX E-Commerce — Authentication adapter
+   NPX E-Commerce, Authentication adapter
 
    Mode default: "demo" (belum butuh database).
    - Email apa pun yang valid + password minimal 6 karakter bisa masuk.
@@ -11,11 +11,11 @@
    2. Isi `apiBase` (contoh: "https://api.tokokamu.id").
    3. Sesuaikan `endpoints` dengan route backend kamu.
    4. Backend login harus menerima JSON:
-        { "email": "...", "password": "...", "remember": true }
+        { "email": "...", "password": "...", "remember": true, "role": "pembeli|penjual" }
       dan membalas JSON minimal:
         {
           "token": "token-sesi",
-          "user": { "name": "Nama", "email": "nama@email.com" }
+          "user": { "name": "Nama", "email": "nama@email.com", "role": "buyer|seller" }
         }
       Respons boleh dibungkus { "data": { ... } }.
       Token opsional jika autentikasi memakai cookie HttpOnly.
@@ -73,6 +73,9 @@
     const user = Object.assign({}, raw || {});
     user.email = normalizeEmail(user.email || fallbackEmail);
     user.name = String(user.name || user.nama || user.fullName || user.full_name || '').trim() || nameFromEmail(user.email);
+    const role = String(user.role || user.peran || '').toLowerCase();
+    user.role = (role === 'seller' || role === 'penjual') ? 'seller'
+      : (role === 'buyer' || role === 'pembeli') ? 'buyer' : 'buyer';
     return user;
   }
 
@@ -203,7 +206,12 @@
     if (CONFIG.mode === 'api') {
       const result = await request('login', {
         method: 'POST',
-        body: JSON.stringify({ email: email, password: password, remember: options.remember !== false })
+        body: JSON.stringify({
+          email: email,
+          password: password,
+          remember: options.remember !== false,
+          role: options.role === 'seller' ? 'seller' : 'buyer'
+        })
       });
       const data = result && result.data ? result.data : result || {};
       const rawUser = data.user || data.profile || data.userData;
@@ -212,7 +220,12 @@
       user = normalizeUser(rawUser, email);
     } else {
       await delay(CONFIG.demoDelay);
-      user = { name: nameFromEmail(email), email: email, provider: 'demo' };
+      user = {
+        name: nameFromEmail(email),
+        email: email,
+        provider: 'demo',
+        role: options.role === 'seller' ? 'seller' : 'buyer'
+      };
       token = 'demo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
     }
 
@@ -267,6 +280,7 @@
     setUser: setUser,
     getToken: readToken,
     isLoggedIn: isLoggedIn,
+    isSeller: () => { const u = getUser(); return Boolean(u && u.role === 'seller'); },
     isDemo: () => CONFIG.mode === 'demo',
     clearSession: clearSession,
     AuthError: AuthError

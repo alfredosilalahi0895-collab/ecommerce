@@ -1,4 +1,4 @@
-/* Wishlist page — produk favorit dari localStorage */
+/* Wishlist page, produk favorit dari localStorage */
 (function () {
   'use strict';
 
@@ -15,13 +15,13 @@
     const products = ids.map(id => D.findProduct(id)).filter(Boolean);
     const count = $('#wishlist-count');
     if (count) count.textContent = '(' + products.length + ' produk)';
-    document.title = 'Wishlist' + (products.length ? ' (' + products.length + ')' : '') + ' — NPX E-Commerce';
+    document.title = 'Wishlist' + (products.length ? ' (' + products.length + ')' : '') + ', NPX E-Commerce';
 
     if (!products.length) {
       root.innerHTML = `<div class="card empty-state">
         <div class="empty-art">💗</div>
-        <h2>Wishlist kamu masih kosong</h2>
-        <p>Tekan ikon hati pada produk yang kamu suka, nanti produknya muncul di sini supaya mudah ditemukan lagi.</p>
+        <h2>Wishlist kosong</h2>
+        <p>Tekan ikon hati pada produk.</p>
         <a class="btn btn-primary" href="products.html">Jelajahi Produk</a>
       </div>`;
     } else {
@@ -43,5 +43,7 @@
   }
 
   document.addEventListener('npx:wishlist-change', render);
+  document.addEventListener('npx:catalog-change', render);
+  Promise.resolve(window.VSupa && window.VSupa.ready).then(render).catch(function () {});
   render();
 })();

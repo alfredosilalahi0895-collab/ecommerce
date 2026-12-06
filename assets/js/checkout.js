@@ -1,4 +1,4 @@
-/* Checkout page — alamat, pengiriman, pembayaran, dan pembuatan pesanan */
+/* Checkout page, alamat, pengiriman, pembayaran, dan pembuatan pesanan */
 (function () {
   'use strict';
 
@@ -16,7 +16,7 @@
     root.innerHTML = `<div class="card empty-state checkout-empty">
       <div class="empty-art">🔐</div>
       <h2>Masuk dulu untuk checkout</h2>
-      <p>Supaya pesanan dan alamatmu tersimpan, masuk ke akun NPX terlebih dahulu. Mode demo: gunakan email apa pun dan password minimal 6 karakter.</p>
+      <p>Demo: email apa pun, kata sandi minimal 6 karakter.</p>
       <div class="success-actions">
         <a class="btn btn-primary" href="login.html?next=${encodeURIComponent('checkout.html')}">Masuk ke Akun</a>
         <a class="btn btn-outline" href="cart.html">Kembali ke Keranjang</a>
@@ -125,7 +125,7 @@
     const payment = currentPayment();
     const shipCost = shippingCost();
     const disc = discount();
-    const shopNames = [...new Set(details.map(item => item.shop ? item.shop.name : 'NPX Store'))].join(' · ');
+    const shopNames = [...new Set(details.map(item => item.shop ? item.shop.name : 'NPX Store'))].join(', ');
 
     summary.innerHTML = `<h2>Ringkasan Pesanan</h2>
       <div class="shop-line">${icons.bag} ${escapeHTML(shopNames)}</div>

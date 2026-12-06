@@ -3,45 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Wishlist NPX E-Commerce — produk buket dan sparepart favoritmu dalam satu tempat.">
-  <title>Wishlist — NPX E-Commerce</title>
+  <meta name="description" content="Daftar produk yang disimpan untuk nanti.">
+  <title>NPX, tersimpan</title>
   <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chivo:wght@400;700;900&amp;family=Silkscreen:wght@700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Lewati ke konten</a>
   <div id="site-header"></div>
-
-  <main class="page">
+  <main id="main" class="page">
     <div class="container">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="index.html">Beranda</a><span>›</span><span class="current">Wishlist</span>
-      </nav>
-
-      <div class="page-head">
-        <h1 class="page-title">Wishlist <small id="wishlist-count"></small></h1>
-        <a class="see-all" href="products.html">Cari produk lain →</a>
-      </div>
-
-      <div class="wishlist-page" id="wishlist-root"></div>
-
-      <section class="cart-reco" id="wishlist-reco" hidden aria-labelledby="wishlist-reco-title">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title" id="wishlist-reco-title"><span class="title-ico">✨</span> Mungkin kamu suka</h2>
-            <p class="section-sub">Produk populer yang belum masuk wishlist.</p>
-          </div>
-          <a class="see-all" href="products.html">Lihat semua →</a>
-        </div>
+      <nav class="breadcrumb page-hero" aria-label="Breadcrumb"><a href="index.html">Beranda</a><span>/</span><span class="current">Tersimpan</span></nav>
+      <div id="wishlist-root"></div>
+      <section id="wishlist-reco" hidden aria-labelledby="wishlist-reco-head">
+        <div class="vx-bar"><h2 class="vx-tagline" id="wishlist-reco-head">Serupa</h2></div>
         <div class="product-grid" id="wishlist-reco-grid"></div>
       </section>
+      <section aria-hidden="true"><p class="vx-mast" data-vx-mast="NPX"><canvas aria-hidden="true"></canvas></p></section>
     </div>
   </main>
-
   <div id="site-footer"></div>
-
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/seller-catalog.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/vantage-data.js"></script>
+  <script src="assets/js/npx-config.js"></script>
+  <script src="assets/js/vantage-supabase.js"></script>
+  <script src="assets/js/vantage-ui.js"></script>
   <script src="assets/js/wishlist.js"></script>
 </body>
 </html>

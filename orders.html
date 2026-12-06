@@ -3,36 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pesanan Saya — pantau status, lacak paket, dan beli lagi di NPX E-Commerce.">
-  <title>Pesanan Saya — NPX E-Commerce</title>
+  <meta name="description" content="Lihat pesanan, status pengiriman, dan riwayat pembelian.">
+  <title>NPX, pesanan saya</title>
   <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chivo:wght@400;700;900&amp;family=Silkscreen:wght@700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Lewati ke konten</a>
   <div id="site-header"></div>
-
-  <main class="page">
+  <main id="main" class="page">
     <div class="container">
-      <div class="orders-page">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="index.html">Beranda</a><span>›</span><span class="current">Pesanan Saya</span>
-        </nav>
-
-        <div class="page-head">
-          <h1 class="page-title">Pesanan Saya <small id="orders-count"></small></h1>
-          <a class="see-all" href="products.html">Belanja lagi →</a>
-        </div>
-
-        <div id="orders-root"></div>
-      </div>
+      <nav class="breadcrumb page-hero" aria-label="Breadcrumb"><a href="index.html">Beranda</a><span>/</span><span class="current">Pesanan</span></nav>
+      <div id="orders-root"></div>
+      <section aria-hidden="true"><p class="vx-mast" data-vx-mast="NPX"><canvas aria-hidden="true"></canvas></p></section>
     </div>
   </main>
-
   <div id="site-footer"></div>
-
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/seller-catalog.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/vantage-data.js"></script>
+  <script src="assets/js/npx-config.js"></script>
+  <script src="assets/js/vantage-supabase.js"></script>
+  <script src="assets/js/vantage-ui.js"></script>
   <script src="assets/js/orders.js"></script>
 </body>
 </html>

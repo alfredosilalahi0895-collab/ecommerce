@@ -1,4 +1,4 @@
-/* Product detail page — galeri, varian, wishlist, ulasan, dan produk terkait */
+/* Product detail page, galeri, varian, wishlist, ulasan, dan produk terkait */
 (function () {
   'use strict';
 
@@ -11,12 +11,14 @@
   const root = $('#pdp-root');
   if (!root || !D) return;
 
-  const product = D.findProduct(getParam('id', ''));
+  const asked = getParam('id', '');
+
+  function start() {
+  const product = D.findProduct(asked) || (asked ? null : D.products[0]);
   if (!product) {
     renderNotFound();
     return;
   }
-
   const shop = D.findShop(product.shop);
   const reviews = D.generateReviews(product);
   const category = D.categories.find(c => c.id === product.type);
@@ -24,7 +26,7 @@
   if (selected < 0) selected = 0;
   let qty = 1;
 
-  document.title = product.name + ' — NPX E-Commerce';
+  document.title = product.name + ', NPX E-Commerce';
   paintBreadcrumb();
 
   const galleryViews = [0, 1, 2];
@@ -56,11 +58,8 @@
           ${product.badge ? `<span class="pill pill--orange">${escapeHTML(product.badge)}</span>` : ''}
         </div>
         <div class="pdp-meta-row">
-          <span class="pdp-meta-rating">${icons.star}${product.rating.toFixed(1)}</span>
-          <span>(${reviews.length} ulasan)</span>
-          <span class="pdp-meta-dot"></span>
-          <span>${product.sold.toLocaleString('id-ID')} terjual</span>
-          <span class="pdp-meta-dot"></span>
+          ${Number(product.rating) > 0 ? `<span class="pdp-meta-rating">${icons.star}${Number(product.rating).toFixed(1)}</span><span>(${reviews.length} ulasan)</span><span class="pdp-meta-dot"></span>` : '<span class="muted">Belum ada rating</span><span class="pdp-meta-dot"></span>'}
+          ${Number(product.sold) > 0 ? `<span>${Number(product.sold).toLocaleString('id-ID')} terjual</span><span class="pdp-meta-dot"></span>` : ''}
           <a class="pdp-meta-link" href="shop.html?id=${encodeURIComponent(product.shop)}">${escapeHTML(shop ? shop.name : 'Toko NPX')}</a>
         </div>
 
@@ -90,7 +89,7 @@
             <span class="pdp-info-label">Pengiriman</span>
             <span class="pdp-info-val">
               <span class="shipping-line">${icons.truck} Dikirim dari ${escapeHTML(shop ? shop.location : 'Medan')}</span>
-              Estimasi 2–4 hari kerja
+              Estimasi 2-4 hari kerja
             </span>
           </div>
           <div class="pdp-info-row">
@@ -99,7 +98,7 @@
           </div>
           <div class="pdp-info-row">
             <span class="pdp-info-label">Layanan</span>
-            <span class="pdp-info-val"><span class="pdp-protect">${icons.shield} Transaksi aman</span> · Bisa chat penjual sebelum membeli</span>
+            <span class="pdp-info-val"><span class="pdp-protect">${icons.shield} Transaksi aman</span>, Bisa chat penjual sebelum membeli</span>
           </div>
         </div>
 
@@ -108,7 +107,7 @@
           <div class="pdp-opts" id="pdp-opts">
             ${product.variants.map((v, i) => `
               <button class="pdp-opt${i === selected ? ' is-active' : ''}" type="button" data-variant="${i}" ${v.stock <= 0 ? 'disabled' : ''}>
-                ${escapeHTML(v.label)}${v.stock <= 0 ? ' · Habis' : ''}
+                ${escapeHTML(v.label)}${v.stock <= 0 ? ', Habis' : ''}
               </button>`).join('')}
           </div>
         </div>
@@ -146,7 +145,7 @@
         </div>
         <div class="pdp-shop-stats">
           <span>⭐ <strong>${shop ? shop.rating : product.rating}</strong> rating</span>
-          <span><strong>${shop ? shop.followers : '—'}</strong> pengikut</span>
+          <span><strong>${shop ? shop.followers : ' '}</strong> pengikut</span>
           <span>Balas <strong>${shop ? shop.response : '< 15 menit'}</strong></span>
           <span>Sejak <strong>${shop ? shop.since : '2020'}</strong></span>
         </div>
@@ -172,9 +171,9 @@
 
       <section class="card pdp-card" aria-labelledby="pdp-review-title">
         <h2 id="pdp-review-title"><span class="title-ico">⭐</span> Ulasan Pembeli <small class="muted">(${reviews.length} ulasan)</small></h2>
-        <div class="review-summary">
+        ${reviews.length ? `<div class="review-summary">
           <div class="review-score">
-            <strong>${product.rating.toFixed(1)}</strong>
+            <strong>${Number(product.rating).toFixed(1)}</strong>
             ${starsHTML(product.rating)}
             <span>dari 5 bintang</span>
           </div>
@@ -184,7 +183,7 @@
               return `<div class="review-bar"><span>${star}</span><div class="bar"><i style="width:${Math.round(count / reviews.length * 100)}%"></i></div><span>${count}</span></div>`;
             }).join('')}
           </div>
-        </div>
+        </div>` : '<p class="muted">Belum ada ulasan untuk produk ini.</p>'}
         <div class="review-list" id="review-list"></div>
         <button class="review-more" type="button" id="review-more"></button>
       </section>
@@ -346,7 +345,7 @@
         <span class="review-avatar${index % 2 ? ' review-avatar--blue' : ''}">${initial}</span>
         <div class="review-meta">
           <strong>${escapeHTML(review.name)}</strong>
-          <small>${formatDate(review.date)} · ${escapeHTML(review.variant)}</small>
+          <small>${formatDate(review.date)}, ${escapeHTML(review.variant)}</small>
         </div>
         ${starsHTML(review.rating)}
       </div>
@@ -399,17 +398,22 @@
     if (!crumb) return;
     crumb.innerHTML = '<a href="index.html">Beranda</a><span>›</span>' +
       (category ? `<a href="products.html?cat=${encodeURIComponent(category.id)}">${escapeHTML(category.label)}</a><span>›</span>` : '<a href="products.html">Semua Produk</a><span>›</span>') +
-      '<span class="current">' + escapeHTML(product.name.split(' — ')[0]) + '</span>';
+      '<span class="current">' + escapeHTML(product.name.split(', ')[0]) + '</span>';
   }
 
+  }
+
+  /* Tunggu katalog Supabase sebelum merender detail produk. */
+  Promise.resolve(window.VSupa && window.VSupa.ready).then(start).catch(start);
+
   function renderNotFound() {
-    document.title = 'Produk tidak ditemukan — NPX E-Commerce';
+    document.title = 'Produk tidak ditemukan, NPX E-Commerce';
     const crumb = $('#pdp-breadcrumb');
     if (crumb) crumb.innerHTML = '<a href="index.html">Beranda</a><span>›</span><a href="products.html">Semua Produk</a><span>›</span><span class="current">Tidak ditemukan</span>';
     root.innerHTML = `<div class="pdp-notfound empty-state">
       <div class="empty-art">🔍</div>
       <h2>Produk tidak ditemukan</h2>
-      <p>Produk yang kamu cari mungkin sudah dihapus atau tautannya tidak lengkap. Coba lihat katalog kami, ada banyak buket dan sparepart menarik.</p>
+      <p>Produk yang kamu cari mungkin sudah dihapus atau tautannya tidak lengkap. Coba lihat katalog kami, ada banyak buket snack, jajan, dan sparepart menarik.</p>
       <a class="btn btn-primary" href="products.html">Lihat Semua Produk</a>
     </div>`;
     const related = $('#related-wrap');

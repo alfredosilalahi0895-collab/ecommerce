@@ -3,144 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Jelajahi buket bunga, oli, sparepart, helm, dan jasa bengkel di NPX E-Commerce.">
-  <title>Belanja Produk — NPX E-Commerce</title>
+  <meta name="description" content="Saring katalog buket snack, jajan, oli, dan sparepart berdasarkan kategori, harga, dan toko.">
+  <title>NPX, semua produk</title>
   <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chivo:wght@400;700;900&amp;family=Silkscreen:wght@700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Lewati ke konten</a>
   <div id="site-header"></div>
-
-  <main class="page">
+  <main id="main" class="page">
     <div class="container">
-      <nav class="breadcrumbs" id="listing-breadcrumb" aria-label="Breadcrumb">
-        <a href="index.html">Beranda</a><span>›</span><span class="current">Semua Produk</span>
-      </nav>
-
+      <nav class="breadcrumb page-hero" id="listing-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Beranda</a><span>/</span><span class="current">Semua produk</span></nav>
       <div class="listing-layout">
-        <aside class="filters" id="filters" aria-label="Filter produk">
-          <div class="filter-head">
-            <strong>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-              Filter
-            </strong>
-            <button class="filter-close icon-btn" type="button" data-close-filters aria-label="Tutup filter">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
-            </button>
-          </div>
-          <form id="filter-form">
-            <div class="filter-body">
-              <div class="filter-group">
-                <h3>Kategori</h3>
-                <div class="filter-options" id="filter-cats"></div>
-              </div>
-              <div class="filter-group">
-                <h3>Toko</h3>
-                <div class="filter-options">
-                  <label class="filter-check"><input type="radio" name="shop" value="">Semua toko</label>
-                  <label class="filter-check"><input type="radio" name="shop" value="bloom">Roku Star <span class="count">buket</span></label>
-                  <label class="filter-check"><input type="radio" name="shop" value="bengkel">Bengkel Mamak <span class="count">otomotif</span></label>
-                </div>
-              </div>
-              <div class="filter-group">
-                <h3>Harga</h3>
-                <div class="price-inputs">
-                  <input type="number" name="min" placeholder="Min" min="0" step="1000" aria-label="Harga minimum">
-                  <span>—</span>
-                  <input type="number" name="max" placeholder="Maks" min="0" step="1000" aria-label="Harga maksimum">
-                </div>
-                <div class="price-quick">
-                  <button type="button" data-price="0-100000">Di bawah 100rb</button>
-                  <button type="button" data-price="100000-250000">100–250rb</button>
-                  <button type="button" data-price="250000-500000">250–500rb</button>
-                </div>
-              </div>
-              <div class="filter-group">
-                <h3>Rating</h3>
-                <div class="rating-options">
-                  <label class="rating-option"><input type="radio" name="rating" value="">Semua rating</label>
-                  <label class="rating-option">
-                    <input type="radio" name="rating" value="4.5">
-                    <span class="stars">
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                    </span>
-                    4.5 ke atas <small>bagus</small>
-                  </label>
-                  <label class="rating-option">
-                    <input type="radio" name="rating" value="4.8">
-                    <span class="stars">
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                      <span class="star is-on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></span>
-                    </span>
-                    4.8 ke atas <small>luar biasa</small>
-                  </label>
-                </div>
-              </div>
-              <div class="filter-group">
-                <h3>Lainnya</h3>
-                <div class="filter-options">
-                  <label class="filter-check"><input type="checkbox" name="free"> Gratis ongkir</label>
-                  <label class="filter-check"><input type="checkbox" name="flash"> Sedang flash sale</label>
-                </div>
-              </div>
+        <aside id="filters" aria-label="Filter produk">
+          <div class="filter-head"><strong>Filter</strong><button class="icon-btn" type="button" data-close-filters aria-label="Tutup filter">×</button></div>
+          <form id="filter-form" novalidate>
+            <div class="filter-group"><h3>Kategori</h3><div id="filter-cats"></div></div>
+            <div class="filter-group"><h3>Toko</h3>
+              <label class="filter-check"><input type="radio" name="shop" value="" checked>Semua toko</label>
+              <label class="filter-check"><input type="radio" name="shop" value="bloom">Roku Star <span class="count">snack &amp; jajan</span></label>
+              <label class="filter-check"><input type="radio" name="shop" value="bengkel">Bengkel Mamak <span class="count">otomotif</span></label>
             </div>
-            <div class="filter-apply">
-              <button class="btn btn-primary btn-block" type="submit">Terapkan Filter</button>
-              <p class="filter-note">Semua transaksi demo. Harga sudah termasuk promo yang berlaku.</p>
+            <div class="filter-group"><h3>Harga</h3>
+              <div class="price-inputs"><input type="number" name="min" placeholder="Min" min="0" step="1000" aria-label="Harga minimum"><span>/</span><input type="number" name="max" placeholder="Maks" min="0" step="1000" aria-label="Harga maksimum"></div>
+              <div class="price-quick"><button type="button" data-price="0-100000">Di bawah 100rb</button><button type="button" data-price="100000-250000">100-250rb</button><button type="button" data-price="250000-500000">250-500rb</button></div>
             </div>
+            <div class="filter-group"><h3>Rating</h3>
+              <label class="filter-check"><input type="radio" name="rating" value="" checked>Semua rating</label>
+              <label class="filter-check"><input type="radio" name="rating" value="4.5">4,5 ke atas</label>
+              <label class="filter-check"><input type="radio" name="rating" value="4.8">4,8 ke atas</label>
+            </div>
+            <div class="filter-group"><h3>Lainnya</h3>
+              <label class="filter-check"><input type="checkbox" name="free">Gratis ongkir</label>
+              <label class="filter-check"><input type="checkbox" name="flash">Sedang flash sale</label>
+            </div>
+            <button class="btn btn-outline btn-block" type="submit">Terapkan filter</button>
           </form>
         </aside>
-        <div class="filter-overlay" id="filter-overlay" data-close-filters></div>
-
-        <section class="listing-main" aria-label="Daftar produk">
-          <div class="listing-toolbar">
-            <div class="toolbar-title" id="toolbar-title">Semua Produk <small id="result-count"></small></div>
+        <div id="filter-overlay" data-close-filters></div>
+        <section aria-label="Daftar produk">
+          <div class="toolbar-right">
+            <div id="toolbar-title">Semua produk</div>
             <div class="toolbar-right">
-              <button class="filter-mobile-btn" type="button" id="open-filters">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-                Filter
-              </button>
+              <button class="btn btn-outline btn-sm" type="button" id="open-filters">Filter</button>
               <label class="sort-wrap">Urutkan
-                <select class="sort-select" id="sort-select">
-                  <option value="popular">Terlaris</option>
-                  <option value="newest">Terbaru</option>
-                  <option value="price-asc">Harga Terendah</option>
-                  <option value="price-desc">Harga Tertinggi</option>
-                  <option value="rating">Rating Tertinggi</option>
-                  <option value="discount">Diskon Terbesar</option>
+                <select id="sort-select">
+                  <option value="popular">Terlaris</option><option value="newest">Terbaru</option><option value="price-asc">Harga terendah</option><option value="price-desc">Harga tertinggi</option><option value="rating">Rating tertinggi</option><option value="discount">Diskon terbesar</option>
                 </select>
               </label>
             </div>
           </div>
-          <div class="active-chips" id="active-chips"></div>
-          <div class="results-meta">
-            <span id="result-meta">Menampilkan produk pilihan</span>
-            <span>🛡️ Transaksi aman &amp; garansi</span>
-          </div>
+          <div id="active-chips"></div>
           <div class="product-grid" id="listing-grid"></div>
           <div id="listing-empty" class="empty-state" hidden>
-            <div class="empty-art">🔍</div>
+            <div class="empty-art" aria-hidden="true"></div>
             <h2>Produk tidak ditemukan</h2>
-            <p>Coba kata kunci lain atau hapus beberapa filter. Kami punya banyak buket dan sparepart menarik lainnya.</p>
-            <button class="btn btn-primary" type="button" id="reset-empty">Reset Semua Filter</button>
+            <p>Coba kata kunci lain atau hapus beberapa filter.</p>
+            <button class="btn btn-outline" type="button" id="reset-empty">Reset filter</button>
           </div>
         </section>
       </div>
+      <section aria-hidden="true"><p class="vx-mast" data-vx-mast="NPX"><canvas aria-hidden="true"></canvas></p></section>
     </div>
   </main>
-
   <div id="site-footer"></div>
-
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/seller-catalog.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/vantage-data.js"></script>
+  <script src="assets/js/npx-config.js"></script>
+  <script src="assets/js/vantage-supabase.js"></script>
+  <script src="assets/js/vantage-ui.js"></script>
   <script src="assets/js/products.js"></script>
 </body>
 </html>

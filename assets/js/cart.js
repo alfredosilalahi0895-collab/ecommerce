@@ -1,4 +1,4 @@
-/* Cart page — pilih item, atur jumlah, voucher, dan checkout */
+/* Cart page, pilih item, atur jumlah, voucher, dan checkout */
 (function () {
   'use strict';
 
@@ -76,7 +76,7 @@
             <button type="button" data-qty="plus" data-key="${escapeHTML(key)}" aria-label="Tambah jumlah" ${item.qty >= max ? 'disabled' : ''}>+</button>
           </div>
         </div>
-        <div class="ci-note">${variant.stock > 0 ? 'Stok tersedia ' + variant.stock + ' · maks. 10 per varian' : 'Stok varian ini sedang habis'}</div>
+        <div class="ci-note">${variant.stock > 0 ? 'Stok tersedia ' + variant.stock + ', maks. 10 per varian' : 'Stok varian ini sedang habis'}</div>
       </div>
     </div>`;
   }
@@ -129,12 +129,12 @@
         <strong>${voucher && voucher.freeShipping ? 'Gratis ongkir' : 'Dihitung saat checkout'}</strong>
       </div>
       <div class="summary-voucher">
-        ${voucher ? `<div class="voucher-applied">${icons.check}<span>${escapeHTML(voucher.code)} · ${escapeHTML(voucher.label)}</span><button type="button" data-clear-voucher>Hapus</button></div>` : `
+        ${voucher ? `<div class="voucher-applied">${icons.check}<span>${escapeHTML(voucher.code)}, ${escapeHTML(voucher.label)}</span><button type="button" data-clear-voucher>Hapus</button></div>` : `
           <form class="voucher-input-row" id="voucher-form" autocomplete="off">
             <input id="voucher-input" type="text" placeholder="Kode voucher" value="${stored && stored.code ? escapeHTML(stored.code) : ''}" aria-label="Kode voucher">
             <button class="btn btn-soft" type="submit">Pakai</button>
           </form>
-          <p class="voucher-hint"${message ? ' style="color:var(--red)"' : ''}>${message ? escapeHTML(message) : 'Coba NPX10, BUNGA15, atau GRATISONGKIR.'}</p>`}
+          <p class="voucher-hint"${message ? ' style="color:var(--red)"' : ''}>${message ? escapeHTML(message) : 'Coba NPX10, SNACK15, atau GRATISONGKIR.'}</p>`}
       </div>
       <div class="summary-total">
         <span>Total bayar</span>
@@ -153,8 +153,7 @@
     if (count) count.textContent = '(0 barang)';
     cartMain.innerHTML = `<div class="card empty-state cart-empty-wrap">
       <div class="empty-art">🛒</div>
-      <h2>Keranjangmu masih kosong</h2>
-      <p>Yuk cari buket untuk orang tersayang atau sparepart untuk kendaraanmu. Semua produk pilihan ada di katalog NPX.</p>
+      <h2>Keranjang kosong</h2>
       <a class="btn btn-primary" href="products.html">Mulai Belanja</a>
     </div>`;
   }
@@ -345,5 +344,7 @@
     });
   }
 
+  document.addEventListener('npx:catalog-change', render);
+  Promise.resolve(window.VSupa && window.VSupa.ready).then(render).catch(function () {});
   render();
 })();

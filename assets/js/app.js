@@ -1,5 +1,5 @@
 /* ============================================================
-   NPX E-Commerce — Shared application layer
+   NPX E-Commerce, Shared application layer
    ============================================================ */
 (function () {
   'use strict';
@@ -112,7 +112,7 @@
   /* ---------- voucher ---------- */
   const VOUCHERS = {
     NPX10: { type: 'percent', value: 10, max: 30000, min: 100000, label: 'Diskon 10% (maks. Rp30.000)' },
-    BUNGA15: { type: 'percent', value: 15, max: 40000, min: 120000, label: 'Diskon 15% (maks. Rp40.000)' },
+    SNACK15: { type: 'percent', value: 15, max: 40000, min: 120000, label: 'Diskon 15% (maks. Rp40.000)' },
     GRATISONGKIR: { type: 'shipping', min: 150000, label: 'Gratis ongkir' }
   };
 
@@ -120,7 +120,7 @@
     code = String(code || '').trim().toUpperCase();
     if (!code) return { error: 'Masukkan kode voucher terlebih dahulu.' };
     const v = VOUCHERS[code];
-    if (!v) return { error: 'Kode voucher tidak ditemukan. Coba NPX10, BUNGA15, atau GRATISONGKIR.' };
+    if (!v) return { error: 'Kode voucher tidak ditemukan. Coba NPX10, SNACK15, atau GRATISONGKIR.' };
     if (subtotal < v.min) return { error: `Minimal belanja ${rupiah(v.min)} untuk memakai kode ${code}.` };
     return {
       code: code,
@@ -151,7 +151,7 @@
     });
     refreshBadges();
     const p = D.findProduct(id);
-    toast(active ? `“${p ? p.name.split(' — ')[0] : 'Produk'}” disimpan ke wishlist.` : 'Produk dihapus dari wishlist.', active ? 'success' : 'info');
+    toast(active ? `“${p ? p.name.split(', ')[0] : 'Produk'}” disimpan ke wishlist.` : 'Produk dihapus dari wishlist.', active ? 'success' : 'info');
     document.dispatchEvent(new CustomEvent('npx:wishlist-change', { detail: { id, active } }));
     return active;
   }
@@ -175,7 +175,7 @@
     if (found) found.qty = Math.min(max, found.qty + qty);
     else cart.push({ id: p.id, variant: v.label, qty: Math.min(qty, max), selected: true });
     saveCart(cart);
-    toast(`${p.name.split(' — ')[0]} masuk keranjang.`, 'success');
+    toast(`${p.name.split(', ')[0]} masuk keranjang.`, 'success');
     document.dispatchEvent(new CustomEvent('npx:cart-change'));
     return true;
   }
@@ -311,9 +311,9 @@
   };
 
   const SHIPPING = [
-    { id: 'reg', label: 'Reguler', note: 'JNE / SiCepat · 2–4 hari', price: 12000 },
-    { id: 'next', label: 'Next Day', note: 'J&T Express · besok tiba', price: 25000 },
-    { id: 'instant', label: 'Instan', note: 'GoSend · ±2 jam (area Medan)', price: 38000 }
+    { id: 'reg', label: 'Reguler', note: 'JNE / SiCepat, 2-4 hari', price: 12000 },
+    { id: 'next', label: 'Next Day', note: 'J&T Express, besok tiba', price: 25000 },
+    { id: 'instant', label: 'Instan', note: 'GoSend, ±2 jam (area Medan)', price: 38000 }
   ];
   const PAYMENTS = [
     { id: 'va', label: 'BCA Virtual Account', note: 'Transfer via m-BCA / ATM', icon: '🏦' },
@@ -330,46 +330,6 @@
   function getOrders() { return store.get('npx_orders', []); }
   function saveOrders(orders) { store.set('npx_orders', orders); }
 
-  function seedOrders() {
-    if (store.get('npx_seed_v1', false)) return;
-    const build = (items, shippingCost, discount) => {
-      const detailed = items.map(it => {
-        const p = D.findProduct(it.id);
-        const v = p.variants.find(x => x.label === it.variant) || p.variants[0];
-        return { id: p.id, variant: v.label, qty: it.qty, price: v.price };
-      });
-      const subtotal = detailed.reduce((n, it) => n + it.price * it.qty, 0);
-      return { items: detailed, subtotal, discount, shippingCost, total: subtotal + shippingCost - discount };
-    };
-    const now = Date.now();
-    const addr = Object.assign({}, defaultAddress);
-    const o1 = build([{ id: 'bq-01', variant: '24 Tangkai', qty: 1 }], 12000, 0);
-    const o2 = build([{ id: 'ot-02', variant: '1 Liter', qty: 2 }, { id: 'ot-04', variant: 'Iridium Standar', qty: 1 }], 12000, 10000);
-    const o3 = build([{ id: 'bq-09', variant: '25 cm', qty: 1 }], 12000, 0);
-    const orders = [
-      {
-        id: 'NPX-261121-8K2P', date: new Date(now - 2.2 * 86400000).toISOString(),
-        status: 'dikirim', payment: 'BCA Virtual Account', paymentId: 'va',
-        shipping: 'Reguler (JNE)', shippingId: 'reg', ...o1,
-        address: addr, note: 'Tolong titip ke resepsionis ya.', courier: 'JNE', tracking: 'JNE2026112109821'
-      },
-      {
-        id: 'NPX-261111-4M9Q', date: new Date(now - 12 * 86400000).toISOString(),
-        status: 'selesai', payment: 'QRIS / E-Wallet', paymentId: 'qris',
-        shipping: 'Reguler (SiCepat)', shippingId: 'reg', ...o2,
-        address: addr, note: '', courier: 'SiCepat', tracking: 'SC2026111107742'
-      },
-      {
-        id: 'NPX-261123-1X7R', date: new Date(now - 3 * 3600000).toISOString(),
-        status: 'belum_bayar', payment: 'BCA Virtual Account', paymentId: 'va',
-        shipping: 'Instan (GoSend)', shippingId: 'instant', ...o3,
-        address: addr, note: '', courier: 'GoSend', tracking: ''
-      }
-    ];
-    saveOrders(orders);
-    store.set('npx_seed_v1', true);
-  }
-
   /* ---------- product card ---------- */
   function productCard(p) {
     const v = p.variants[0];
@@ -378,7 +338,7 @@
     const wished = isWishlisted(p.id);
     const tag = p.freeShipping
       ? '<span class="tag tag-ship">Gratis Ongkir</span>'
-      : (p.group === 'buket' ? '<span class="tag tag-fresh">Fresh</span>' : '<span class="tag tag-orig">Original</span>');
+      : (p.group === 'snack' ? '<span class="tag tag-fresh">Snack</span>' : '<span class="tag tag-orig">Original</span>');
     return `<article class="product-card" data-product="${p.id}">
       <div class="product-media">
         <a class="media-link" href="product.html?id=${encodeURIComponent(p.id)}" aria-label="${escapeHTML(p.name)}">
@@ -400,9 +360,8 @@
           ${v.original > v.price ? `<span class="old">${rupiah(v.original)}</span>` : ''}
         </div>
         <div class="product-meta">
-          <span class="rating">${ICONS.star}${p.rating.toFixed(1)}</span>
-          <span class="sep-dot">·</span>
-          <span class="sold">${compact(p.sold)} terjual</span>
+          ${Number(p.rating) > 0 ? `<span class="rating">${ICONS.star}${Number(p.rating).toFixed(1)}</span>` : '<span class="rating muted">Belum ada rating</span>'}
+          ${Number(p.sold) > 0 ? `<span class="sep-dot"> / </span><span class="sold">${compact(p.sold)} terjual</span>` : ''}
         </div>
         <div class="product-loc">${ICONS.pin}<span>${escapeHTML(shop ? shop.location : 'Indonesia')}</span></div>
       </div>
@@ -418,7 +377,7 @@
   }
 
   function brandHTML(extraClass) {
-    return `<a class="brand ${extraClass || ''}" href="index.html" aria-label="NPX E-Commerce — beranda">
+    return `<a class="brand ${extraClass || ''}" href="index.html" aria-label="NPX E-Commerce, beranda">
       <img class="brand-mark" src="assets/img/logo.png" alt="" width="38" height="38" decoding="async" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'">
       <span class="brand-text"><strong>npx</strong><span>e-commerce</span></span>
     </a>`;
@@ -442,6 +401,7 @@
           <span class="avatar avatar--lg">${initial}</span>
           <div><strong>${escapeHTML(user.name || 'Pengguna NPX')}</strong><small>${escapeHTML(user.email || '')}</small></div>
         </div>
+        ${user.role === 'seller' ? `<a href="seller.html">${ICONS.bag}<span>Dashboard Penjual</span></a>` : ''}
         <a href="orders.html">${ICONS.receipt}<span>Pesanan Saya</span></a>
         <a href="wishlist.html">${ICONS.heart}<span>Wishlist</span></a>
         <a href="login.html">${ICONS.user}<span>Profil Akun</span></a>
@@ -452,7 +412,8 @@
 
   function headerHTML() {
     const catNav = [
-      { href: 'products.html?cat=buket', label: 'Buket Bunga', match: 'buket' },
+      { href: 'products.html?cat=buket', label: 'Buket Snack', match: 'buket' },
+      { href: 'products.html?cat=jajan', label: 'Jajan & Cokelat', match: 'jajan' },
       { href: 'products.html?cat=oli', label: 'Oli & Cairan', match: 'oli' },
       { href: 'products.html?cat=sparepart', label: 'Sparepart', match: 'sparepart' },
       { href: 'products.html?cat=aksesoris', label: 'Helm & Aksesoris', match: 'aksesoris' },
@@ -463,19 +424,17 @@
     return `<div class="site-header">
       <div class="topbar">
         <div class="container topbar-inner">
-          <span class="topbar-tagline">${ICONS.shield} Belanja aman · Pengiriman ke seluruh Indonesia</span>
+          <span class="topbar-tagline">${ICONS.shield} Belanja aman, Pengiriman ke seluruh Indonesia</span>
           <div class="topbar-links">
             <a href="#" data-chat-open="Pusat Bantuan">Pusat Bantuan</a>
             <span class="topbar-divider"></span>
-            <a href="#" data-chat-open="Buka Toko">Mulai Jualan</a>
+            <a href="login.html?role=seller">Mulai Jualan</a>
             <span class="topbar-divider"></span>
             <div class="notif-wrap">
               <button class="topbar-link" type="button" data-notif-toggle>${ICONS.bell}<span>Notifikasi</span><span class="notif-dot" data-notif-dot></span></button>
               <div class="notif-panel" data-notif-panel hidden>
-                <div class="notif-head"><strong>Notifikasi</strong><span>3 baru</span></div>
-                <a class="notif-item" href="products.html?flash=1"><span class="notif-ico notif-ico--rose">🎉</span><span><strong>Flash Sale dimulai!</strong><small>Diskon hingga 40% untuk buket & sparepart pilihan.</small></span></a>
-                <a class="notif-item" href="orders.html"><span class="notif-ico notif-ico--blue">📦</span><span><strong>Paketmu sedang dikirim</strong><small>Pesanan NPX-261121-8K2P tiba dalam 1–2 hari.</small></span></a>
-                <a class="notif-item" href="shop.html?id=bloom"><span class="notif-ico notif-ico--amber">🌸</span><span><strong>Roku Star punya koleksi baru</strong><small>Dried flower estetik baru saja tiba.</small></span></a>
+                <div class="notif-head"><strong>Notifikasi</strong><span>0 baru</span></div>
+                <a class="notif-item" href="products.html"><span class="notif-ico notif-ico--rose">📢</span><span><strong>Belum ada notifikasi</strong><small>Produk baru dari penjual akan muncul di katalog.</small></span></a>
                 <a class="notif-all" href="orders.html">Lihat semua pesanan ${ICONS.arrow}</a>
               </div>
             </div>
@@ -489,7 +448,7 @@
           <button class="icon-btn header-menu-btn" type="button" data-drawer-open aria-label="Buka menu">${ICONS.menu}</button>
           ${brandHTML()}
           <form class="search" id="search-form" action="products.html" method="get" role="search">
-            <input type="search" id="search-input" name="q" placeholder="Cari buket mawar, oli mesin, helm..." autocomplete="off" aria-label="Cari produk">
+            <input type="search" id="search-input" name="q" placeholder="Cari buket snack, cokelat, oli mesin..." autocomplete="off" aria-label="Cari produk">
             <button type="submit" class="search-btn" aria-label="Cari">${ICONS.search}</button>
             <div class="search-suggest" id="search-suggest" hidden></div>
           </form>
@@ -506,7 +465,8 @@
             <button class="cat-all-btn" type="button" data-cat-toggle>${ICONS.grid}<span>Semua Kategori</span>${ICONS.chevron}</button>
             <div class="cat-dropdown" data-cat-menu hidden>
               <a href="products.html"><span class="cat-drop-ico cat-drop-ico--orange">🏷️</span><span><strong>Semua Produk</strong><small>Jelajahi seluruh katalog</small></span></a>
-              <a href="products.html?cat=buket"><span class="cat-drop-ico cat-drop-ico--rose">💐</span><span><strong>Buket Bunga</strong><small>Fresh & dried flower</small></span></a>
+              <a href="products.html?cat=buket"><span class="cat-drop-ico cat-drop-ico--rose">🍬</span><span><strong>Buket Snack</strong><small>Buket cokelat, wafer & jajan</small></span></a>
+              <a href="products.html?cat=jajan"><span class="cat-drop-ico cat-drop-ico--amber">🍫</span><span><strong>Jajan & Cokelat</strong><small>Box snack, hamper, toples jajan</small></span></a>
               <a href="products.html?cat=oli"><span class="cat-drop-ico cat-drop-ico--amber">🛢️</span><span><strong>Oli & Cairan</strong><small>Oli mesin, gardan, coolant</small></span></a>
               <a href="products.html?cat=sparepart"><span class="cat-drop-ico cat-drop-ico--steel">⚙️</span><span><strong>Sparepart</strong><small>Busi, rem, rantai, aki</small></span></a>
               <a href="products.html?cat=aksesoris"><span class="cat-drop-ico cat-drop-ico--blue">🪖</span><span><strong>Helm & Aksesoris</strong><small>Riding gear pilihan</small></span></a>
@@ -527,7 +487,6 @@
       <div class="footer-main container">
         <div class="footer-col footer-about">
           ${brandHTML()}
-          <p class="footer-desc">Dua usaha dalam satu platform: <strong>Roku Star</strong> untuk buket dan hadiah, serta <strong>Bengkel Mamak</strong> untuk oli &amp; sparepart kendaraan.</p>
           <div class="footer-badges">
             <span>${ICONS.shield} Pembayaran aman</span>
             <span>${ICONS.truck} Kirim se-Indonesia</span>
@@ -542,7 +501,8 @@
         </div>
         <div class="footer-col">
           <h3>Jelajahi</h3>
-          <a href="products.html?cat=buket">Buket Bunga</a>
+          <a href="products.html?cat=buket">Buket Snack</a>
+          <a href="products.html?cat=jajan">Jajan &amp; Cokelat</a>
           <a href="products.html?cat=oli">Oli &amp; Cairan</a>
           <a href="products.html?cat=sparepart">Sparepart</a>
           <a href="products.html?cat=jasa">Jasa Bengkel</a>
@@ -565,11 +525,21 @@
           <a href="#" data-chat-open="Pengembalian">Pengembalian Barang</a>
           <a href="#" data-chat-open="Kontak">Kontak Kami</a>
         </div>
-        <div class="footer-col footer-contact">
-          <h3>Hubungi Kami</h3>
-          <p><strong>Roku Star</strong><br>Jl. Gatot Subroto No. 8, Medan<br>Senin–Sabtu · 08.00–20.00</p>
-          <p><strong>Bengkel Mamak</strong><br>Jl. Sisingamangaraja No. 21, Medan<br>Senin–Sabtu · 08.00–17.00</p>
-          <p class="footer-contact-mail">halo@npx-ecommerce.id</p>
+        <div class="footer-contact">
+          <div class="footer-contact-head">
+            <h3>Hubungi Kami</h3>
+          </div>
+          <div class="contact-card">
+            <strong>Roku Star</strong>
+            <address>Jl. Gatot Subroto No. 8, Medan</address>
+            <span>Senin-Sabtu, 08.00-20.00</span>
+          </div>
+          <div class="contact-card">
+            <strong>Bengkel Mamak</strong>
+            <address>Jl. Sisingamangaraja No. 21, Medan</address>
+            <span>Senin-Sabtu, 08.00-17.00</span>
+          </div>
+          <p class="footer-mail">Email <a href="mailto:halo@npx-ecommerce.id">halo@npx-ecommerce.id</a></p>
         </div>
       </div>
       <div class="footer-payment">
@@ -601,7 +571,8 @@
       <div class="drawer-user" data-drawer-user></div>
       <nav class="drawer-nav">
         <a href="index.html">${ICONS.home}<span>Beranda</span></a>
-        <a href="products.html?cat=buket"><span class="drawer-emoji">💐</span><span>Buket Bunga</span></a>
+        <a href="products.html?cat=buket"><span class="drawer-emoji">🍬</span><span>Buket Snack</span></a>
+        <a href="products.html?cat=jajan"><span class="drawer-emoji">🍫</span><span>Jajan &amp; Cokelat</span></a>
         <a href="products.html?cat=oli"><span class="drawer-emoji">🛢️</span><span>Oli &amp; Cairan</span></a>
         <a href="products.html?cat=sparepart"><span class="drawer-emoji">⚙️</span><span>Sparepart</span></a>
         <a href="products.html?cat=aksesoris"><span class="drawer-emoji">🪖</span><span>Helm &amp; Aksesoris</span></a>
@@ -613,6 +584,7 @@
       <nav class="drawer-nav">
         <a href="orders.html">${ICONS.receipt}<span>Pesanan Saya</span></a>
         <a href="wishlist.html">${ICONS.heart}<span>Wishlist</span></a>
+         <a href="seller.html" data-seller-only hidden>${ICONS.grid}<span>Dashboard Penjual</span></a>
         <a href="shop.html?id=bloom">${ICONS.bag}<span>Roku Star</span></a>
         <a href="shop.html?id=bengkel">${ICONS.bag}<span>Bengkel Mamak</span></a>
       </nav>
@@ -634,6 +606,9 @@
   }
 
   function paintAccount() {
+    const sellerLinks = $$('[data-seller-only]');
+    const seller = Boolean(getUser() && getUser().role === 'seller');
+    sellerLinks.forEach(el => { el.hidden = !seller; });
     const slot = $('[data-account-slot]');
     if (slot) slot.innerHTML = accountHTML();
     const drawerUser = $('[data-drawer-user]');
@@ -782,7 +757,7 @@
     const form = $('#search-form');
     if (!input || !box || !form) return;
 
-    const popular = ['Buket mawar', 'Buket snack', 'Oli Motul', 'Busi iridium', 'Helm full face', 'Jasa servis'];
+    const popular = ['Buket snack', 'Cokelat premium', 'Jajan viral', 'Oli Motul', 'Busi iridium', 'Jasa servis'];
 
     const showPopular = () => {
       box.innerHTML = `<div class="suggest-head">Pencarian populer</div>
@@ -799,7 +774,7 @@
         return (p.name + ' ' + p.description + ' ' + p.type + ' ' + (shop ? shop.name : '')).toLowerCase().includes(term);
       }).slice(0, 6);
       if (!results.length) {
-        box.innerHTML = `<div class="suggest-empty">${ICONS.search}<p>Tidak ada hasil untuk “${escapeHTML(q)}”.<br><small>Coba kata kunci lain seperti “mawar” atau “oli”.</small></p></div>`;
+        box.innerHTML = `<div class="suggest-empty">${ICONS.search}<p>Tidak ada hasil untuk “${escapeHTML(q)}”.<br><small>Coba kata kunci lain seperti “snack” atau “oli”.</small></p></div>`;
         box.hidden = false;
         return;
       }
@@ -808,7 +783,7 @@
           const v = p.variants[0];
           return `<a class="suggest-row" href="product.html?id=${p.id}">
             <span class="suggest-thumb"><img src="${escapeHTML(productImage(p))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'"></span>
-            <span class="suggest-txt"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(D.findShop(p.shop).name)} · ${rupiah(v.price)}</small></span>
+            <span class="suggest-txt"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(D.findShop(p.shop).name)}, ${rupiah(v.price)}</small></span>
             ${ICONS.arrow}
           </a>`;
         }).join('') +
@@ -880,13 +855,13 @@
     panel.setAttribute('aria-label', 'Chat dengan penjual');
     panel.innerHTML = `<header class="chat-head">
         <span class="chat-avatar">N</span>
-        <div class="chat-head-txt"><strong id="chat-title">Asisten NPX</strong><span><i></i>Online · biasanya balas &lt; 5 menit</span></div>
+        <div class="chat-head-txt"><strong id="chat-title">Asisten NPX</strong><span><i></i>Online, biasanya balas &lt; 5 menit</span></div>
         <button class="icon-btn chat-close" type="button" aria-label="Tutup chat">${ICONS.close}</button>
       </header>
       <div class="chat-messages" id="chat-messages"></div>
       <div class="chat-quick" id="chat-quick">
         <button type="button" data-chat-quick="Cek ongkir">🛵 Cek ongkir</button>
-        <button type="button" data-chat-quick="Rekomendasi buket">💐 Rekomendasi buket</button>
+        <button type="button" data-chat-quick="Rekomendasi buket snack">🍬 Rekomendasi buket</button>
         <button type="button" data-chat-quick="Oli untuk motor">🛢️ Oli motor</button>
         <button type="button" data-chat-quick="Lacak pesanan">📦 Lacak pesanan</button>
       </div>
@@ -905,7 +880,7 @@
 
     if (!chatState.initialized) {
       chatState.initialized = true;
-      addBotMessage(`Hai! 👋 Aku <strong>Asisten NPX</strong>. Ada yang bisa dibantu?<br><br>Mau cari buket, oli, sparepart, atau cek pesanan?`);
+      addBotMessage(`Hai! 👋 Aku <strong>Asisten NPX</strong>. Ada yang bisa dibantu?<br><br>Mau cari buket snack, jajan, oli, sparepart, atau cek pesanan?`);
     }
     panel.addEventListener('click', e => {
       const quick = e.target.closest('[data-chat-quick]');
@@ -972,24 +947,24 @@
   function botAnswer(text) {
     const t = text.toLowerCase();
     if (/(ongkir|ongkos|kirim|shipping)/.test(t)) {
-      return `Ongkir mulai <strong>Rp12.000</strong> (Reguler 2–4 hari). Tersedia Next Day dan Instan untuk area Medan.<br><br>Pakai kode <strong>GRATISONGKIR</strong> untuk gratis ongkir min. belanja Rp150rb, ya!`;
+      return `Ongkir mulai <strong>Rp12.000</strong> (Reguler 2-4 hari). Tersedia Next Day dan Instan untuk area Medan.<br><br>Pakai kode <strong>GRATISONGKIR</strong> untuk gratis ongkir min. belanja Rp150rb, ya!`;
     }
-    if (/(buket|bunga|mawar|hadiah|wisuda|anniversary)/.test(t)) {
-      return `Untuk momen spesial, aku rekomendasikan:<br><br><a class="chat-link" href="product.html?id=bq-01">🌹 Buket Mawar Merah Premium — mulai Rp149.000</a><a class="chat-link" href="product.html?id=bq-03">🍫 Buket Snack &amp; Cokelat — mulai Rp125.000</a><a class="chat-link" href="products.html?cat=buket">Lihat semua buket</a>`;
+    if (/(buket|snack|jajan|cokelat|hadiah|wisuda|anniversary)/.test(t)) {
+      return `Cari buket snack dan jajan yang cocok untuk momenmu di halaman <a class="chat-link" href="products.html?cat=buket">Buket Snack</a> atau <a class="chat-link" href="products.html?cat=jajan">Jajan & Cokelat</a>. Produk yang tersedia berasal dari katalog penjual.`;
     }
     if (/(oli|servis|motor|mobil|sparepart|busi|helm|aki|rem)/.test(t)) {
-      return `Bengkel Mamak punya oli & sparepart original:<br><br><a class="chat-link" href="product.html?id=ot-02">🛢️ Motul 5100 10W-40 — Rp125.000</a><a class="chat-link" href="product.html?id=ot-04">⚡ Busi NGK Iridium — Rp85.000</a><a class="chat-link" href="products.html?cat=oli">Lihat oli lainnya</a>`;
+      return `Lihat oli, sparepart, dan aksesoris yang tersedia di <a class="chat-link" href="products.html?cat=oli">Oli & Cairan</a> dan <a class="chat-link" href="products.html?cat=sparepart">Sparepart</a>.`;
     }
     if (/(pesan|lacak|resi|tracking|paket)/.test(t)) {
       return `Kamu bisa cek status & lacak pesanan di halaman <a class="chat-link" href="orders.html">Pesanan Saya</a>. Nomor resi akan muncul setelah status berubah menjadi “Dikirim”. 📦`;
     }
     if (/(bayar|pembayaran|transfer|qris|cod|voucher|diskon)/.test(t)) {
-      return `Kami menerima BCA Virtual Account, QRIS/e-wallet, dan COD. Voucher aktif: <strong>NPX10</strong>, <strong>BUNGA15</strong>, dan <strong>GRATISONGKIR</strong>. Masukkan kodenya di halaman keranjang ya! 🎟️`;
+      return `Kami menerima BCA Virtual Account, QRIS/e-wallet, dan COD. Voucher aktif: <strong>NPX10</strong>, <strong>SNACK15</strong>, dan <strong>GRATISONGKIR</strong>. Masukkan kodenya di halaman keranjang ya! 🎟️`;
     }
     if (/(halo|hai|hello|pagi|siang|malam)/.test(t)) {
-      return `Hai juga! 😊 Mau aku bantu cari buket untuk hadiah, atau sparepart untuk kendaraanmu?`;
+      return `Hai juga! 😊 Mau aku bantu cari buket snack untuk hadiah, atau sparepart untuk kendaraanmu?`;
     }
-    return `Terima kasih pesannya! Tim kami akan bantu jawab. Sementara itu kamu bisa cek <a class="chat-link" href="products.html">semua produk</a> atau <a class="chat-link" href="orders.html">status pesanan</a>. Untuk respons lebih cepat, tulis kata kunci seperti “ongkir”, “buket”, atau “oli”.`;
+    return `Terima kasih pesannya! Tim kami akan bantu jawab. Sementara itu kamu bisa cek <a class="chat-link" href="products.html">semua produk</a> atau <a class="chat-link" href="orders.html">status pesanan</a>. Untuk respons lebih cepat, tulis kata kunci seperti “ongkir”, “snack”, atau “oli”.`;
   }
 
   /* ---------- expose ---------- */
@@ -1001,7 +976,7 @@
     getWishlist, isWishlisted, toggleWishlist,
     getVoucher, saveVoucher, clearVoucher, validateVoucher, VOUCHERS,
     getAddress, saveAddress, getOrders, saveOrders, newOrderId, STATUS, SHIPPING, PAYMENTS,
-    seedOrders, productCard, productImage, refreshBadges,
+    productCard, productImage, refreshBadges,
     toast, openModal, confirmDialog,
     openChat, openDrawer, closeDrawer,
     initLayout
@@ -1010,10 +985,8 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initLayout();
-      seedOrders();
     });
   } else {
     initLayout();
-    seedOrders();
   }
 })();

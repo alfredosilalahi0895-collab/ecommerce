@@ -3,114 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Checkout NPX E-Commerce — lengkapi alamat, pilih pengiriman dan pembayaran.">
-  <title>Checkout — NPX E-Commerce</title>
+  <meta name="description" content="Isi alamat, pilih pengiriman dan pembayaran, lalu kirim pesanan.">
+  <title>NPX, checkout</title>
   <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chivo:wght@400;700;900&amp;family=Silkscreen:wght@700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Lewati ke konten</a>
   <div id="site-header"></div>
-
-  <main class="page">
+  <main id="main" class="page">
     <div class="container">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="index.html">Beranda</a><span>›</span>
-        <a href="cart.html">Keranjang</a><span>›</span><span class="current">Checkout</span>
-      </nav>
-
-      <div class="page-head">
-        <h1 class="page-title">Checkout <small>Lengkapi pesananmu</small></h1>
-        <span class="pill pill--green">🛡️ Transaksi aman</span>
-      </div>
-
+      <nav class="breadcrumb page-hero" aria-label="Breadcrumb"><a href="cart.html">Keranjang</a><span>/</span><span class="current">Checkout</span></nav>
       <div id="checkout-root">
         <div class="checkout-layout" id="checkout-layout">
           <div class="checkout-main">
             <section class="card checkout-card" aria-labelledby="address-title">
-              <div class="checkout-card-head">
-                <span class="checkout-step">1</span>
-                <h2 id="address-title">Alamat Pengiriman</h2>
-              </div>
+              <h2 id="address-title">Alamat pengiriman</h2>
               <form class="address-form" id="address-form" novalidate>
-                <div class="field" data-field="name">
-                  <label for="co-name">Nama penerima</label>
-                  <input id="co-name" name="name" type="text" autocomplete="name" placeholder="Nama lengkap" required>
-                  <span class="field-error">Masukkan nama penerima.</span>
-                </div>
-                <div class="field" data-field="phone">
-                  <label for="co-phone">Nomor HP</label>
-                  <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xx xxxx xxxx" required>
-                  <span class="field-error">Masukkan nomor HP yang valid.</span>
-                </div>
-                <div class="field span-2" data-field="address">
-                  <label for="co-address">Alamat lengkap</label>
-                  <textarea id="co-address" name="address" rows="2" autocomplete="street-address" placeholder="Jalan, nomor rumah, RT/RW, kelurahan" required></textarea>
-                  <span class="field-error">Alamat minimal 10 karakter.</span>
-                </div>
-                <div class="field" data-field="city">
-                  <label for="co-city">Kota / Kabupaten</label>
-                  <input id="co-city" name="city" type="text" autocomplete="address-level2" placeholder="Medan" required>
-                  <span class="field-error">Masukkan kota atau kabupaten.</span>
-                </div>
-                <div class="field" data-field="province">
-                  <label for="co-province">Provinsi</label>
-                  <input id="co-province" name="province" type="text" autocomplete="address-level1" placeholder="Sumatera Utara" required>
-                  <span class="field-error">Masukkan provinsi.</span>
-                </div>
-                <div class="field" data-field="postal">
-                  <label for="co-postal">Kode pos</label>
-                  <input id="co-postal" name="postal" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="20153" maxlength="5" required>
-                  <span class="field-error">Kode pos harus 5 digit.</span>
-                </div>
-                <div class="field" data-field="label">
-                  <label for="co-label">Label alamat</label>
-                  <select id="co-label" name="label">
-                    <option value="Rumah">Rumah</option>
-                    <option value="Kantor">Kantor</option>
-                    <option value="Lainnya">Lainnya</option>
-                  </select>
-                  <span class="field-error">Pilih label alamat.</span>
-                </div>
+                <div class="field" data-field="name"><label for="co-name">Nama penerima</label><input id="co-name" name="name" autocomplete="name" required><span class="field-error">Masukkan nama penerima.</span></div>
+                <div class="field" data-field="phone"><label for="co-phone">Nomor HP</label><input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required><span class="field-error">Masukkan nomor HP yang valid.</span></div>
+                <div class="field span-2" data-field="address"><label for="co-address">Alamat lengkap</label><textarea id="co-address" name="address" rows="2" autocomplete="street-address" required></textarea><span class="field-error">Alamat minimal 10 karakter.</span></div>
+                <div class="field" data-field="city"><label for="co-city">Kota</label><input id="co-city" name="city" autocomplete="address-level2" required><span class="field-error">Masukkan kota.</span></div>
+                <div class="field" data-field="province"><label for="co-province">Provinsi</label><input id="co-province" name="province" autocomplete="address-level1" required><span class="field-error">Masukkan provinsi.</span></div>
+                <div class="field" data-field="postal"><label for="co-postal">Kode pos</label><input id="co-postal" name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="5" required><span class="field-error">Kode pos harus 5 digit.</span></div>
+                <div class="field" data-field="label"><label for="co-label">Label alamat</label><select id="co-label" name="label"><option>Rumah</option><option>Kantor</option><option>Lainnya</option></select></div>
               </form>
             </section>
-
-            <section class="card checkout-card" aria-labelledby="shipping-title">
-              <div class="checkout-card-head">
-                <span class="checkout-step">2</span>
-                <h2 id="shipping-title">Metode Pengiriman</h2>
-              </div>
-              <div class="ship-options" id="ship-options"></div>
-            </section>
-
-            <section class="card checkout-card" aria-labelledby="payment-title">
-              <div class="checkout-card-head">
-                <span class="checkout-step">3</span>
-                <h2 id="payment-title">Metode Pembayaran</h2>
-              </div>
-              <div class="pay-options" id="pay-options"></div>
-            </section>
-
-            <section class="card checkout-card" aria-labelledby="note-title">
-              <div class="checkout-card-head">
-                <span class="checkout-step">4</span>
-                <h2 id="note-title">Catatan untuk Penjual</h2>
-              </div>
-              <textarea class="checkout-note" id="order-note" placeholder="Contoh: tolong titip ke resepsionis, jangan dibungkus plastik, dll. (opsional)"></textarea>
-              <div class="address-note">Pastikan alamat dan nomor HP sudah benar. Kurir akan menghubungi nomor tersebut sebelum mengantar paket.</div>
-            </section>
+            <section class="card checkout-card" aria-labelledby="shipping-title"><h2 id="shipping-title">Pengiriman</h2><div id="ship-options"></div></section>
+            <section class="card checkout-card" aria-labelledby="payment-title"><h2 id="payment-title">Pembayaran</h2><div id="pay-options"></div></section>
+            <section class="card checkout-card" aria-labelledby="note-title"><h2 id="note-title">Catatan penjual</h2><textarea id="order-note" aria-label="Catatan untuk penjual" placeholder="Opsional"></textarea><p class="address-note">Tidak ada pembayaran sungguhan dalam versi demo ini.</p></section>
           </div>
-
-          <aside class="card checkout-summary" id="checkout-summary" aria-label="Ringkasan checkout"></aside>
+          <aside id="checkout-summary" aria-label="Ringkasan pesanan"></aside>
         </div>
       </div>
+      <section aria-hidden="true"><p class="vx-mast" data-vx-mast="NPX"><canvas aria-hidden="true"></canvas></p></section>
     </div>
   </main>
-
   <div id="site-footer"></div>
-
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/seller-catalog.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/vantage-data.js"></script>
+  <script src="assets/js/npx-config.js"></script>
+  <script src="assets/js/vantage-supabase.js"></script>
+  <script src="assets/js/vantage-ui.js"></script>
   <script src="assets/js/checkout.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Products listing page — filter, urutkan, dan render katalog */
+/* Products listing page, filter, urutkan, dan render katalog */
 (function () {
   'use strict';
 
@@ -170,7 +170,7 @@
     }
     if (state.min !== null || state.max !== null) {
       const label = state.min !== null && state.max !== null
-        ? 'Harga: Rp' + state.min.toLocaleString('id-ID') + '–Rp' + state.max.toLocaleString('id-ID')
+        ? 'Harga: Rp' + state.min.toLocaleString('id-ID') + '-Rp' + state.max.toLocaleString('id-ID')
         : state.min !== null
           ? 'Harga min. Rp' + state.min.toLocaleString('id-ID')
           : 'Harga maks. Rp' + state.max.toLocaleString('id-ID');
@@ -204,7 +204,7 @@
 
     const crumb = $('#listing-breadcrumb');
     if (crumb) crumb.innerHTML = '<a href="index.html">Beranda</a><span>›</span><span class="current">' + escapeHTML(title) + '</span>';
-    document.title = title + ' — NPX E-Commerce';
+    document.title = title + ', NPX E-Commerce';
 
     renderChips();
   }
@@ -298,4 +298,5 @@
   readStateFromURL();
   writeForm();
   render();
+  document.addEventListener('npx:catalog-change', render);
 })();
