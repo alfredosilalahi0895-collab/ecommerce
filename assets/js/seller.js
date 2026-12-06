@@ -32,6 +32,7 @@
 
   let tab = 'overview';
   let editingId = null;
+  let customImage = '';
 
   function ownProducts() {
     return Catalog.read().filter(p => !p.owner || p.owner === user.email || p.owner === '__seed__');
@@ -210,8 +211,52 @@
     </div>`;
   }
 
+  function clearCustomImage() {
+    customImage = '';
+    const preview = $('#f-image-preview', root);
+    const status = $('#f-image-status', root);
+    if (preview) { preview.hidden = true; preview.removeAttribute('src'); }
+    if (status) status.textContent = 'Belum ada foto dari perangkat.';
+  }
+
+  function prepareImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!/^image\//i.test(file.type)) {
+        reject(new Error('Pilih file gambar JPG atau PNG.'));
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        reject(new Error('Ukuran foto maksimal 8 MB.'));
+        return;
+      }
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const max = 1400;
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        URL.revokeObjectURL(objectUrl);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Foto tidak bisa dibaca. Coba file lain.'));
+      };
+      img.src = objectUrl;
+    });
+  }
+
   function openForm(product) {
     editingId = product ? product.id : null;
+    customImage = String((product && product.image) || '').startsWith('data:image/') ? product.image : '';
     const slot = $('#seller-form-slot', root);
     if (!slot) return;
     const p = product || {};
@@ -232,8 +277,21 @@
         <div class="field full"><span class="field-label">Spesifikasi produk</span><div id="spec-rows">${(p.specs && p.specs.length ? p.specs : [['', '']]).map(specRow).join('')}</div>
           <button class="btn btn-ghost btn-sm" type="button" data-add-spec>${icons.plus} Tambah spesifikasi</button></div>
         <div class="field full"><label for="f-tags">Tag, pisahkan dengan koma</label><input id="f-tags" type="text" value="${escapeHTML((p.tags || []).join(', '))}" placeholder="Handmade, Same day Medan"></div>
-        <div class="field full"><span class="field-label">Foto natural</span><div class="seller-images">${IMAGES.map(src => `<label class="seller-image-opt" title="${escapeHTML(src)}"><input type="radio" name="f-image" value="${src}" ${image === src ? 'checked' : ''}><img src="${src}" alt="" loading="lazy"></label>`).join('')}</div>
-          <label for="f-image-url">URL foto lain (opsional)</label><input id="f-image-url" type="url" value="${String(image).startsWith('http') ? escapeHTML(image) : ''}" placeholder="https://..."></div>
+        <div class="field full"><span class="field-label">Foto produk</span>
+          <div class="seller-file">
+            <div class="seller-file-row">
+              <input type="file" id="f-image-file" class="vx-sr" accept="image/*">
+              <label for="f-image-file" class="btn btn-outline btn-sm">Pilih foto dari perangkat</label>
+              <div class="seller-file-info">
+                <span class="seller-file-status" id="f-image-status">${customImage ? 'Foto dari perangkat siap dipakai.' : 'Belum ada foto dari perangkat.'}</span>
+                <span class="seller-file-hint">JPG atau PNG, maksimal 8 MB. Foto dikecilkan otomatis.</span>
+              </div>
+            </div>
+            <img class="seller-file-preview" id="f-image-preview" src="${customImage ? escapeHTML(customImage) : ''}" alt="Pratinjau foto produk" ${customImage ? '' : 'hidden'}>
+          </div>
+          <span class="field-label seller-file-sub">Atau pilih foto yang tersedia</span>
+          <div class="seller-images">${IMAGES.map(src => `<label class="seller-image-opt" title="${escapeHTML(src)}"><input type="radio" name="f-image" value="${src}" ${image === src ? 'checked' : ''}><img src="${src}" alt="" loading="lazy"></label>`).join('')}</div>
+          <label for="f-image-url">Atau tempel URL foto</label><input id="f-image-url" type="url" value="${String(image).startsWith('http') ? escapeHTML(image) : ''}" placeholder="https://..."></div>
         <div class="field"><label for="f-variant-label">Nama pilihan varian</label><input id="f-variant-label" type="text" value="${escapeHTML(p.variantLabel || 'Pilihan')}" placeholder="Ukuran"></div>
         <div class="field full"><span class="field-label">Varian, harga & stok</span><div id="variant-rows">${(p.variants && p.variants.length ? p.variants : [{ label: 'Standar', price: '', original: '', stock: '' }]).map(variantRow).join('')}</div>
           <button class="btn btn-ghost btn-sm" type="button" data-add-variant>${icons.plus} Tambah varian</button></div>
@@ -282,7 +340,7 @@
       weight: Number($('#f-weight', form).value) || 0,
       shop: $('#f-shop', form).value,
       type: $('#f-type', form).value,
-      image: imageUrl || (checked ? checked.value : IMAGES[0]),
+      image: customImage || imageUrl || (checked ? checked.value : IMAGES[0]),
       badge: $('#f-badge', form).value.trim(),
       description: $('#f-desc', form).value.trim(),
       freeShipping: $('#f-ship', form).checked,
@@ -311,6 +369,36 @@
     toast(editingId ? 'Perubahan produk disimpan.' : 'Produk baru ditambahkan ke katalog pembeli.', 'success');
     editingId = null;
   }
+
+  root.addEventListener('change', async e => {
+    const target = e.target;
+    if (target.id === 'f-image-file') {
+      const file = target.files && target.files[0];
+      if (!file) return;
+      const status = $('#f-image-status', root);
+      if (status) status.textContent = 'Menyiapkan foto…';
+      try {
+        customImage = await prepareImage(file);
+        const preview = $('#f-image-preview', root);
+        if (preview) { preview.src = customImage; preview.hidden = false; }
+        if (status) status.textContent = 'Foto dari perangkat siap dipakai.';
+        Array.from(root.querySelectorAll('input[name="f-image"]')).forEach(radio => { radio.checked = false; });
+        const urlInput = $('#f-image-url', root);
+        if (urlInput) urlInput.value = '';
+      } catch (err) {
+        toast(err && err.message ? err.message : 'Gagal menyiapkan foto.', 'error');
+        if (status) status.textContent = 'Belum ada foto dari perangkat.';
+      } finally {
+        target.value = '';
+      }
+      return;
+    }
+    if (target.name === 'f-image') clearCustomImage();
+  });
+
+  root.addEventListener('input', e => {
+    if (e.target.id === 'f-image-url') clearCustomImage();
+  });
 
   root.addEventListener('click', e => {
     const tabBtn = e.target.closest('[data-tab]');
