@@ -65,7 +65,10 @@
     return (u && u.email) || '';
   }
 
-  bridge.currentEmail = function () { return localEmail(); };
+  /* Saat kembali dari magic link, sesi Supabase sudah aktif tetapi user lokal
+     belum tersimpan — pakai email dari sesi agar dashboard penjual tetap tahu
+     pemilik produk. */
+  bridge.currentEmail = function () { return bridge.sessionEmail || localEmail(); };
 
   bridge.currentEmailAsync = function () {
     if (!bridge.client) return Promise.resolve(localEmail());
