@@ -6,38 +6,8 @@
 (function () {
   'use strict';
 
-  const shops = [
-    {
-      id: 'bloom',
-      image: 'assets/img/snack/buket-biru.jpg',
-      name: 'Roku Star',
-      tagline: 'Buket snack & jajan studio',
-      location: 'Medan',
-      rating: 0,
-      ratingCount: 0,
-      followers: '0',
-      response: '< 5 menit',
-      since: 2019,
-      badge: 'Mall',
-      description: 'Roku Star merangkai buket snack dan hampers jajanan pilihan. Melayani buket custom, box snack, hingga paket hadiah untuk momen spesialmu.',
-      vouchers: []
-    },
-    {
-      id: 'bengkel',
-      image: 'assets/img/shops/bengkel.jpg',
-      name: 'Bengkel Mamak',
-      tagline: 'Oli & sparepart original',
-      location: 'Medan',
-      rating: 0,
-      ratingCount: 0,
-      followers: '0',
-      response: '< 10 menit',
-      since: 2016,
-      badge: 'Star+',
-      description: 'Bengkel Mamak menyediakan oli, sparepart, dan aksesoris original untuk motor dan mobil. Semua produk dicek sebelum dikirim.',
-      vouchers: []
-    }
-  ];
+  /* Toko berasal dari seller_profiles di Supabase, bukan data statis. */
+  const shops = [];
 
   const categories = [
     { id: 'buket', label: 'Buket Snack', icon: '🍬', tint: 'rose' },

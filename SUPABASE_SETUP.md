@@ -39,7 +39,9 @@ Halaman `login.html` punya dua pilihan: **Masuk** dan **Daftar**, lalu di bawah
 kolom email ada pilihan peran: **Belanja** (default) atau **Berjualan**. Cukup
 memasukkan alamat email yang berisi tanda `@` — tanpa kata sandi dan tanpa kode
 OTP. Sesi akun disimpan di browser, sedangkan produk dan pesanan tetap ditulis
-ke Supabase.
+ke Supabase, dan email + perannya tercatat di tabel **`shop_users`**
+(Table Editor → `shop_users`). Tabel ini berbeda dengan halaman
+Authentication → Users, yang hanya berisi akun Auth asli bermodel OTP.
 
 Akun **Belanja** tidak melihat menu dashboard penjual. Pilih **Berjualan**
 untuk membuka `seller.html`; peran bisa diganti dengan masuk ulang.

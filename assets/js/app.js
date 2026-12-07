@@ -428,7 +428,7 @@
           <div class="topbar-links">
             <a href="#" data-chat-open="Pusat Bantuan">Pusat Bantuan</a>
             <span class="topbar-divider"></span>
-            <a href="login.html?role=seller">Mulai Jualan</a>
+            <a href="register.html">Mulai Jualan</a>
             <span class="topbar-divider"></span>
             <div class="notif-wrap">
               <button class="topbar-link" type="button" data-notif-toggle>${ICONS.bell}<span>Notifikasi</span><span class="notif-dot" data-notif-dot></span></button>
@@ -482,6 +482,40 @@
     </div>`;
   }
 
+  /* Semua identitas toko berasal dari profil penjual yang sudah terisi. */
+  function shopLinksHTML() {
+    const shops = D.shops || [];
+    if (!shops.length) return '<a href="register.html">Jadi penjual pertama</a>';
+    return shops.map(s => `<a href="shop.html?id=${encodeURIComponent(s.id)}">${escapeHTML(s.name)}</a>`).join('');
+  }
+
+  function contactsHTML() {
+    const shops = D.shops || [];
+    if (!shops.length) {
+      return `<div class="contact-card contact-card--empty">
+        <strong>Belum ada toko terdaftar</strong>
+        <span>Alamat dan jam buka penjual akan tampil di sini setelah mereka mendaftar.</span>
+        <a href="register.html">Daftar sebagai penjual</a>
+      </div>`;
+    }
+    return shops.map(s => `<div class="contact-card">
+      <strong>${escapeHTML(s.name)}</strong>
+      <address>${escapeHTML([s.address, s.city, s.province, s.postalCode].filter(Boolean).join(', '))}</address>
+      <span>${escapeHTML(s.operatingHours || 'Jam buka belum diisi')}</span>
+      <span>${escapeHTML(s.phone || '')}</span>
+      <a href="shop.html?id=${encodeURIComponent(s.id)}">Kunjungi toko</a>
+    </div>`).join('');
+  }
+
+  function paintFooterShops() {
+    const links = $('[data-footer-shop-links]');
+    if (links) links.innerHTML = shopLinksHTML();
+    const contacts = $('#footer-contacts');
+    if (contacts) contacts.innerHTML = contactsHTML();
+    const drawer = $('[data-drawer-shops]');
+    if (drawer) drawer.innerHTML = shopLinksHTML();
+  }
+
   function footerHTML() {
     return `<footer class="site-footer">
       <div class="footer-main container">
@@ -511,8 +545,7 @@
         </div>
         <div class="footer-col">
           <h3>Toko Kami</h3>
-          <a href="shop.html?id=bloom">Roku Star</a>
-          <a href="shop.html?id=bengkel">Bengkel Mamak</a>
+          <div class="footer-shop-links" data-footer-shop-links>${shopLinksHTML()}</div>
           <a href="wishlist.html">Wishlist Saya</a>
           <a href="orders.html">Pesanan Saya</a>
           <button type="button" class="footer-link-btn" data-chat-open="Pusat Bantuan">Chat Bantuan</button>
@@ -527,19 +560,10 @@
         </div>
         <div class="footer-contact">
           <div class="footer-contact-head">
-            <h3>Hubungi Kami</h3>
+            <h3>Hubungi Penjual</h3>
+            <p>Alamat dan jam buka berasal dari data yang diisi penjual saat mendaftar.</p>
           </div>
-          <div class="contact-card">
-            <strong>Roku Star</strong>
-            <address>Jl. Gatot Subroto No. 8, Medan</address>
-            <span>Senin-Sabtu, 08.00-20.00</span>
-          </div>
-          <div class="contact-card">
-            <strong>Bengkel Mamak</strong>
-            <address>Jl. Sisingamangaraja No. 21, Medan</address>
-            <span>Senin-Sabtu, 08.00-17.00</span>
-          </div>
-          <p class="footer-mail">Email <a href="mailto:halo@npx-ecommerce.id">halo@npx-ecommerce.id</a></p>
+          <div class="contact-cards" id="footer-contacts">${contactsHTML()}</div>
         </div>
       </div>
       <div class="footer-payment">
@@ -585,8 +609,7 @@
         <a href="orders.html">${ICONS.receipt}<span>Pesanan Saya</span></a>
         <a href="wishlist.html">${ICONS.heart}<span>Wishlist</span></a>
          <a href="seller.html" data-seller-only hidden>${ICONS.grid}<span>Dashboard Penjual</span></a>
-        <a href="shop.html?id=bloom">${ICONS.bag}<span>Roku Star</span></a>
-        <a href="shop.html?id=bengkel">${ICONS.bag}<span>Bengkel Mamak</span></a>
+        <div data-drawer-shops>${shopLinksHTML()}</div>
       </nav>
       <div class="drawer-foot">
         <button class="btn btn-outline btn-block" type="button" data-chat-open="Pusat Bantuan">${ICONS.chat} Chat Bantuan</button>
@@ -630,6 +653,9 @@
     if (footerSlot) footerSlot.innerHTML = footerHTML();
     document.body.insertAdjacentHTML('beforeend', drawerHTML() + bottomNavHTML());
     paintAccount();
+    paintFooterShops();
+    document.addEventListener('npx:catalog-change', paintFooterShops);
+    Promise.resolve(window.VSupa && window.VSupa.ready).then(paintFooterShops).catch(function () {});
     refreshBadges();
     initSearch();
     initLayoutEvents();

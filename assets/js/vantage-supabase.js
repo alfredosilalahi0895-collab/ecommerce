@@ -27,7 +27,8 @@
     client: null,
     online: false,
     sessionEmail: '',
-    rows: []
+    rows: [],
+    shops: []
   };
   window.VSupa = bridge;
 
@@ -134,7 +135,11 @@
       .order('created_at', { ascending: false })
       .then(function (r) {
         if (r.error) return bridge.rows;
-        bridge.rows = r.data || [];
+        var nextRows = r.data || [];
+        /* Beri sinyal hanya jika data benar-benar berubah. Polling tiap 60 detik
+           dan event focus tidak boleh memicu render ulang tanpa perubahan. */
+        var changed = JSON.stringify(nextRows) !== JSON.stringify(bridge.rows);
+        bridge.rows = nextRows;
         var D = window.NPXData;
         if (!D || !Array.isArray(D.products)) return bridge.rows;
         var kept = D.products.filter(function (p) { return p.source !== 'supabase'; });
@@ -148,13 +153,113 @@
           D.flashProducts.length = 0;
           D.products.forEach(function (p) { if (p.flash) D.flashProducts.push(p); });
         }
-        document.dispatchEvent(new CustomEvent('npx:catalog-change'));
+        if (changed) document.dispatchEvent(new CustomEvent('npx:catalog-change'));
         return bridge.rows;
       })
       .catch(function () { return bridge.rows; });
   };
 
   bridge.getProducts = function () { return Promise.resolve(bridge.rows.slice()); };
+
+  /* Simpan akun demo ke Supabase supaya tercatat di tabel shop_users.
+     Tidak memakai auth.users karena alur ini tanpa OTP. */
+  bridge.saveUser = function (user) {
+    if (!bridge.client || !user || !user.email) return Promise.resolve(false);
+    return bridge.client.from('shop_users').upsert({
+      email: String(user.email).trim().toLowerCase(),
+      name: String(user.name || '').trim() || 'Pengguna NPX',
+      role: user.role === 'seller' ? 'seller' : 'buyer',
+      provider: user.provider || 'demo'
+    }, { onConflict: 'email' }).then(function (r) { return !r.error; })
+      .catch(function () { return false; });
+  };
+
+  /* Profil penjual = satu-satunya sumber data toko yang tampil di pembeli. */
+  function rowToShop(row) {
+    var created = new Date(row.created_at);
+    return {
+      id: String(row.id),
+      name: String(row.shop_name || 'Toko NPX'),
+      tagline: String(row.description || '').split('.')[0].slice(0, 60),
+      location: String(row.city || ''),
+      rating: 0,
+      ratingCount: 0,
+      followers: '0',
+      response: '—',
+      since: isNaN(created.getTime()) ? new Date().getFullYear() : created.getFullYear(),
+      badge: 'Penjual',
+      description: String(row.description || ''),
+      vouchers: [],
+      image: String(row.logo_url || 'assets/img/placeholder.jpg'),
+      owner: String(row.owner_email || ''),
+      ownerName: String(row.owner_name || ''),
+      phone: String(row.phone || ''),
+      address: String(row.address || ''),
+      city: String(row.city || ''),
+      province: String(row.province || ''),
+      postalCode: String(row.postal_code || ''),
+      operatingHours: String(row.operating_hours || '')
+    };
+  }
+
+  bridge.refreshShops = function () {
+    if (!bridge.client) return Promise.resolve([]);
+    return bridge.client.from('seller_profiles')
+      .select('*')
+      .eq('active', true)
+      .order('created_at', { ascending: true })
+      .then(function (r) {
+        if (r.error) return bridge.shops;
+        var nextShops = r.data || [];
+        var changed = JSON.stringify(nextShops) !== JSON.stringify(bridge.shops);
+        bridge.shops = nextShops;
+        var D = window.NPXData;
+        if (D && Array.isArray(D.shops)) {
+          D.shops.length = 0;
+          bridge.shops.forEach(function (row) { D.shops.push(rowToShop(row)); });
+        }
+        if (changed) document.dispatchEvent(new CustomEvent('npx:catalog-change', { detail: { source: 'shops' } }));
+        return bridge.shops;
+      })
+      .catch(function () { return bridge.shops; });
+  };
+
+  bridge.getShops = function () { return Promise.resolve(bridge.shops.slice()); };
+
+  bridge.myShop = function () {
+    var email = bridge.sessionEmail || localEmail();
+    if (!email) return null;
+    var row = bridge.shops.find(function (s) { return s.owner_email === email; });
+    return row ? rowToShop(row) : null;
+  };
+
+  /* Dipanggil halaman pendaftaran penjual setelah OTP terverifikasi. */
+  bridge.registerShop = function (profile) {
+    if (!bridge.client) return Promise.resolve({ ok: false, error: 'Supabase belum terhubung.' });
+    return bridge.currentEmailAsync().then(function (email) {
+      if (!email) return { ok: false, error: 'Verifikasi email dulu sebelum mengisi data toko.' };
+      var slug = String(profile.shopName || 'toko').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'toko';
+      var row = {
+        id: 'toko-' + slug + '-' + Math.random().toString(36).slice(2, 6),
+        owner_email: email,
+        owner_name: String(profile.ownerName || '').trim(),
+        shop_name: String(profile.shopName || '').trim(),
+        phone: String(profile.phone || '').trim(),
+        address: String(profile.address || '').trim(),
+        city: String(profile.city || '').trim(),
+        province: String(profile.province || '').trim(),
+        postal_code: String(profile.postalCode || '').trim(),
+        operating_hours: String(profile.operatingHours || '').trim(),
+        description: String(profile.description || '').trim(),
+        logo_url: String(profile.logoUrl || '').trim() || null
+      };
+      return bridge.client.from('seller_profiles').insert(row).then(function (r) {
+        if (r.error) return { ok: false, error: r.error.message };
+        return bridge.refreshShops().then(function () { return { ok: true }; });
+      });
+    }).catch(function (e) { return { ok: false, error: e.message || String(e) }; });
+  };
 
   function toRow(product, email) {
     var variants = Array.isArray(product.variants) && product.variants.length
@@ -285,6 +390,10 @@
     }
     if (!bridge.client) return null;
 
+    /* Sesi lama yang sudah tersimpan di browser ikut disinkronkan. */
+    var localUser = NPX && NPX.getUser ? NPX.getUser() : null;
+    if (localUser && localUser.email) bridge.saveUser(localUser);
+
     return bridge.client.auth.getSession().then(function (r) {
       var session = r.data && r.data.session;
       if (session && session.user && session.user.email) {
@@ -293,17 +402,24 @@
           NPX.setUser({ name: nameFromEmail(session.user.email), email: session.user.email, role: 'buyer', provider: 'supabase' });
         }
       }
-      return bridge.refreshProducts();
+      return Promise.all([bridge.refreshProducts(), bridge.refreshShops()]);
     }).catch(function () { return null; }).then(function () {
-      /* Realtime: katalog pembeli ikut berubah saat penjual simpan produk. */
+      /* Realtime: katalog dan profil toko ikut berubah saat penjual menyimpan data. */
       try {
         bridge.client.channel('npx-catalog')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_products' },
             function () { bridge.refreshProducts(); })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'seller_profiles' },
+            function () { bridge.refreshShops(); })
           .subscribe();
       } catch (e) { /* fallback: polling di bawah */ }
-      setInterval(function () { if (!document.hidden) bridge.refreshProducts(); }, 60000);
-      window.addEventListener('focus', function () { bridge.refreshProducts(); });
+      function refreshAll() {
+        if (document.hidden) return;
+        bridge.refreshProducts();
+        bridge.refreshShops();
+      }
+      setInterval(refreshAll, 60000);
+      window.addEventListener('focus', refreshAll);
       return bridge.rows;
     });
   });

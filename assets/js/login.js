@@ -165,6 +165,10 @@
     setLoading(true);
     try {
       const result = await Auth.login(email, '', { remember: true, role: role });
+      if (window.VSupa && window.VSupa.saveUser) {
+        await Promise.resolve(window.VSupa.ready);
+        await window.VSupa.saveUser(result.user);
+      }
       setUser(result.user);
       const first = escapeHTML((result.user.name || 'kak').split(' ')[0] || 'kak');
       toast(COPY[mode].ok + first + '!', 'success');

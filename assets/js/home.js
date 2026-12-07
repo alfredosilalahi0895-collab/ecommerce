@@ -156,7 +156,7 @@
     if (duo) {
       const picks = D.products.slice(0, 2);
       duo.innerHTML = picks.length
-        ? picks.map(p => `<a class="vx-duo-card" href="product.html?id=${encodeURIComponent(p.id)}"><b class="num">${rupiah(priceOf(p))}</b><span>Beli</span></a>`).join('')
+        ? picks.map(p => `<a class="vx-duo-card" href="product.html?id=${encodeURIComponent(p.id)}">${escapeHTML(p.name)}</a>`).join('')
         : '';
       const section = duo.closest('#vx-banding');
       if (section) section.hidden = !picks.length;

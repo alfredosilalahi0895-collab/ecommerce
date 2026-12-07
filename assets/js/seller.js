@@ -33,6 +33,137 @@
   let tab = 'overview';
   let editingId = null;
   let customImage = '';
+  /* Draft formulir "Tambah produk" dipakai supaya isian tidak hilang saat
+     katalog disegarkan otomatis atau halaman dimuat ulang. */
+  let draftActive = false;
+  let draftTimer = null;
+  const DRAFT_KEY = 'npx_seller_product_draft';
+
+  function isFormOpen() {
+    return Boolean($('#seller-product-form', root));
+  }
+
+  function readDraft() {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const draft = JSON.parse(raw);
+      return draft && typeof draft === 'object' && !Array.isArray(draft) ? draft : null;
+    } catch (e) { return null; }
+  }
+
+  function writeDraft(draft) {
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) { /* noop */ }
+  }
+
+  function clearDraft() {
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* noop */ }
+  }
+
+  function formValues(form) {
+    const val = sel => { const el = $(sel, form); return el ? el.value : ''; };
+    const checked = sel => { const el = $(sel, form); return Boolean(el && el.checked); };
+    const chosen = form.querySelector('input[name="f-image"]:checked');
+    return {
+      id: editingId || null,
+      name: val('#f-name'),
+      type: val('#f-type'),
+      shop: val('#f-shop'),
+      sku: val('#f-sku'),
+      condition: val('#f-condition'),
+      weight: val('#f-weight'),
+      badge: val('#f-badge'),
+      description: val('#f-desc'),
+      tags: val('#f-tags'),
+      variantLabel: val('#f-variant-label'),
+      imageUrl: val('#f-image-url'),
+      image: chosen ? chosen.value : '',
+      customImage: customImage,
+      freeShipping: checked('#f-ship'),
+      flash: checked('#f-flash'),
+      variants: Array.from(form.querySelectorAll('.variant-row')).map(row => ({
+        label: $('.v-label', row).value,
+        price: $('.v-price', row).value,
+        original: $('.v-original', row).value,
+        stock: $('.v-stock', row).value
+      })),
+      specs: Array.from(form.querySelectorAll('.spec-row')).map(row => [
+        $('.s-key', row).value,
+        $('.s-value', row).value
+      ])
+    };
+  }
+
+  function saveDraftNow() {
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    if (!draftActive) return;
+    const form = $('#seller-product-form', root);
+    if (!form) return;
+    const draft = formValues(form);
+    draft.savedAt = Date.now();
+    writeDraft(draft);
+  }
+
+  function saveDraftSoon() {
+    if (!draftActive) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraftNow, 200);
+  }
+
+  function applyDraft(form, draft) {
+    const set = (sel, value) => { const el = $(sel, form); if (el) el.value = value == null ? '' : value; };
+    set('#f-name', draft.name);
+    set('#f-type', draft.type || 'buket');
+    set('#f-shop', draft.shop || 'bloom');
+    set('#f-sku', draft.sku);
+    set('#f-condition', draft.condition || 'Baru');
+    set('#f-weight', draft.weight);
+    set('#f-badge', draft.badge);
+    set('#f-desc', draft.description);
+    set('#f-tags', draft.tags);
+    set('#f-variant-label', draft.variantLabel || 'Pilihan');
+    set('#f-image-url', draft.imageUrl);
+    $('#f-ship', form).checked = Boolean(draft.freeShipping);
+    $('#f-flash', form).checked = Boolean(draft.flash);
+
+    if (Array.isArray(draft.variants) && draft.variants.length) {
+      const box = $('#variant-rows', form);
+      if (box) box.innerHTML = draft.variants.map(variantRow).join('');
+    }
+    if (Array.isArray(draft.specs) && draft.specs.length) {
+      const box = $('#spec-rows', form);
+      if (box) box.innerHTML = draft.specs.map(specRow).join('');
+    }
+    Array.from(form.querySelectorAll('.variant-row')).forEach((row, i) => {
+      const v = (draft.variants || [])[i];
+      if (!v) return;
+      $('.v-label', row).value = v.label || '';
+      $('.v-price', row).value = v.price || '';
+      $('.v-original', row).value = v.original || '';
+      $('.v-stock', row).value = v.stock || '';
+    });
+    Array.from(form.querySelectorAll('.spec-row')).forEach((row, i) => {
+      const s = (draft.specs || [])[i];
+      if (!s) return;
+      $('.s-key', row).value = s[0] || '';
+      $('.s-value', row).value = s[1] || '';
+    });
+
+    if (draft.image) {
+      const radio = Array.from(form.querySelectorAll('input[name="f-image"]'))
+        .find(r => r.value === draft.image);
+      if (radio) { radio.checked = true; customImage = ''; }
+    }
+    const preview = $('#f-image-preview', form);
+    const status = $('#f-image-status', form);
+    if (preview) {
+      if (customImage) { preview.src = customImage; preview.hidden = false; }
+      else { preview.hidden = true; preview.removeAttribute('src'); }
+    }
+    if (status) status.textContent = customImage
+      ? 'Foto dari perangkat siap dipakai.' : 'Belum ada foto dari perangkat.';
+  }
 
   function ownProducts() {
     return Catalog.read().filter(p => !p.owner || p.owner === user.email || p.owner === '__seed__');
@@ -255,15 +386,22 @@
   }
 
   function openForm(product) {
-    editingId = product ? product.id : null;
-    customImage = String((product && product.image) || '').startsWith('data:image/') ? product.image : '';
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    const draft = product ? null : readDraft();
+    draftActive = !product;
+    editingId = draft ? (draft.id || null) : (product ? product.id : null);
+    customImage = draft
+      ? String(draft.customImage || '')
+      : (String((product && product.image) || '').startsWith('data:image/') ? product.image : '');
     const slot = $('#seller-form-slot', root);
     if (!slot) return;
     const p = product || {};
     const image = p.image || IMAGES[0];
     const types = [['buket', 'Buket Snack'], ['jajan', 'Jajan & Cokelat'], ['oli', 'Oli & Cairan'], ['sparepart', 'Sparepart'], ['aksesoris', 'Helm & Aksesoris'], ['jasa', 'Jasa Bengkel']];
     slot.innerHTML = `<form class="seller-form" id="seller-product-form" novalidate>
-      <div class="seller-panel-head"><div><h2>${product ? 'Edit produk' : 'Tambah produk'}</h2><p>Isi data yang ingin ditampilkan di katalog pembeli.</p></div>
+      <div class="seller-panel-head"><div><h2>${product ? 'Edit produk' : 'Tambah produk'}</h2><p>Isi data yang ingin ditampilkan di katalog pembeli. Isian tersimpan otomatis dan dipulihkan jika terputus.</p></div>
+        <button class="btn btn-ghost btn-sm" type="button" data-reset-form title="Kosongkan isian formulir">Mulai dari kosong</button>
         <button class="icon-btn" type="button" data-close-form aria-label="Tutup formulir">${icons.close}</button></div>
       <div class="seller-form-grid">
         <div class="field full"><label for="f-name">Nama produk</label><input id="f-name" type="text" value="${escapeHTML(p.name || '')}" placeholder="Contoh: Buket snack cokelat kraft" required></div>
@@ -305,6 +443,7 @@
         <button class="btn btn-primary" type="submit">${product ? 'Simpan perubahan' : 'Tambah produk'}</button>
       </div>
     </form>`;
+    if (draft) applyDraft($('#seller-product-form', slot), draft);
     slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('#f-name', slot).focus({ preventScroll: true });
   }
@@ -364,14 +503,20 @@
       toast('Gagal menyimpan: ' + ((result && result.error) || 'Periksa koneksi dan akun penjualmu.'), 'error');
       return;
     }
+    const wasAdd = !editingId;
     tab = 'products';
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    clearDraft();
+    draftActive = false;
     renderPanel();
-    toast(editingId ? 'Perubahan produk disimpan.' : 'Produk baru ditambahkan ke katalog pembeli.', 'success');
+    toast(wasAdd ? 'Produk baru ditambahkan ke katalog pembeli.' : 'Perubahan produk disimpan.', 'success');
     editingId = null;
   }
 
   root.addEventListener('change', async e => {
     const target = e.target;
+    if (draftActive && target.closest && target.closest('#seller-product-form')) saveDraftSoon();
     if (target.id === 'f-image-file') {
       const file = target.files && target.files[0];
       if (!file) return;
@@ -385,6 +530,7 @@
         Array.from(root.querySelectorAll('input[name="f-image"]')).forEach(radio => { radio.checked = false; });
         const urlInput = $('#f-image-url', root);
         if (urlInput) urlInput.value = '';
+        saveDraftNow();
       } catch (err) {
         toast(err && err.message ? err.message : 'Gagal menyiapkan foto.', 'error');
         if (status) status.textContent = 'Belum ada foto dari perangkat.';
@@ -398,11 +544,17 @@
 
   root.addEventListener('input', e => {
     if (e.target.id === 'f-image-url') clearCustomImage();
+    if (draftActive && e.target.closest && e.target.closest('#seller-product-form')) saveDraftSoon();
   });
 
   root.addEventListener('click', e => {
     const tabBtn = e.target.closest('[data-tab]');
-    if (tabBtn) { tab = tabBtn.dataset.tab; shell(); return; }
+    if (tabBtn) {
+      saveDraftNow();
+      tab = tabBtn.dataset.tab;
+      shell();
+      return;
+    }
     if (e.target.closest('[data-add]')) { openForm(null); return; }
     const editBtn = e.target.closest('[data-edit]');
     if (editBtn) { openForm(Catalog.get(editBtn.dataset.edit)); return; }
@@ -427,10 +579,20 @@
       });
       return;
     }
+    if (e.target.closest('[data-reset-form]')) {
+      clearDraft();
+      draftActive = false;
+      editingId = null;
+      openForm(null);
+      return;
+    }
     if (e.target.closest('[data-close-form]')) {
+      saveDraftNow();
       const slot = $('#seller-form-slot', root);
       if (slot) slot.innerHTML = '';
       editingId = null;
+      draftActive = false;
+      renderPanel();
       return;
     }
     if (e.target.closest('[data-add-variant]')) {
@@ -474,8 +636,15 @@
   });
 
   function init() {
-    document.addEventListener('npx:catalog-change', function () {
-      if (tab === 'products' && $('#seller-panel', root)) renderPanel();
+    document.addEventListener('npx:catalog-change', function (e) {
+      /* Perubahan profil toko tidak perlu menggambar ulang daftar produk. */
+      if (e && e.detail && e.detail.source === 'shops') return;
+      if (tab !== 'products' || !$('#seller-panel', root)) return;
+      /* Penyegaran otomatis (polling 60 detik / fokus jendela / realtime)
+         tidak boleh menimpa formulir yang sedang diisi. Isian juga tetap
+         tersimpan sebagai draft bila halaman benar-benar dimuat ulang. */
+      if (isFormOpen()) return;
+      renderPanel();
     });
     /* Akun demo cukup tersimpan lokal; katalog Supabase tetap dimuat di latar. */
     Promise.resolve(window.VSupa && window.VSupa.ready).then(function () {

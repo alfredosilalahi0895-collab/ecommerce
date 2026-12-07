@@ -7,6 +7,7 @@
   const root = $('#shop-root');
   if (!root || !D) return;
 
+  function start() {
   const shop = D.findShop(getParam('id', ''));
   if (!shop) {
     root.innerHTML = `<div class="card empty-state">
@@ -50,12 +51,12 @@
         <span class="shop-avatar">${initial}</span>
         <div class="shop-info">
           <h2>${escapeHTML(shop.name)} <span class="mall-badge">${escapeHTML(shop.badge)}</span></h2>
-          <div class="shop-sub">${icons.pin} ${escapeHTML(shop.location)}, ${escapeHTML(shop.tagline)}</div>
+          <div class="shop-sub">${icons.pin} ${escapeHTML([shop.address, shop.city, shop.province, shop.postalCode].filter(Boolean).join(', '))}</div>
           <div class="shop-stats">
-            <div class="shop-stat"><strong>${shop.rating}</strong><span>Rating toko</span></div>
-            <div class="shop-stat"><strong>${shop.ratingCount.toLocaleString('id-ID')}</strong><span>Ulasan</span></div>
-            <div class="shop-stat"><strong>${escapeHTML(shop.followers)}</strong><span>Pengikut</span></div>
-            <div class="shop-stat"><strong>${escapeHTML(shop.response)}</strong><span>Respons chat</span></div>
+            <div class="shop-stat"><strong>${escapeHTML(shop.ownerName || 'Penjual')}</strong><span>Pemilik</span></div>
+            <div class="shop-stat"><strong>${escapeHTML(shop.phone || '—')}</strong><span>Kontak</span></div>
+            <div class="shop-stat"><strong>${escapeHTML(shop.operatingHours || '—')}</strong><span>Jam buka</span></div>
+            <div class="shop-stat"><strong>Since ${shop.since}</strong><span>Bergabung</span></div>
           </div>
         </div>
         <div class="shop-actions">
@@ -94,11 +95,11 @@
       <h2><span class="title-ico">🏪</span> Tentang ${escapeHTML(shop.name)}</h2>
       <p>${escapeHTML(shop.description)}</p>
       <div class="pdp-spec-table">
-        <div class="pdp-spec-row"><span>Lokasi</span><span>${escapeHTML(shop.location)}</span></div>
+        <div class="pdp-spec-row"><span>Alamat</span><span>${escapeHTML([shop.address, shop.city, shop.province, shop.postalCode].filter(Boolean).join(', '))}</span></div>
         <div class="pdp-spec-row"><span>Bergabung</span><span>Sejak ${shop.since}</span></div>
-        <div class="pdp-spec-row"><span>Jam operasional</span><span>Senin-Sabtu, 08.00-20.00</span></div>
-        <div class="pdp-spec-row"><span>Respons chat</span><span>${escapeHTML(shop.response)}</span></div>
-        <div class="pdp-spec-row"><span>Voucher toko</span><span>${shop.vouchers.map(v => escapeHTML(v.code)).join(', ')}</span></div>
+        <div class="pdp-spec-row"><span>Jam operasional</span><span>${escapeHTML(shop.operatingHours || '—')}</span></div>
+        <div class="pdp-spec-row"><span>Kontak</span><span>${escapeHTML(shop.phone || '—')}</span></div>
+        <div class="pdp-spec-row"><span>Pemilik</span><span>${escapeHTML(shop.ownerName || '—')}</span></div>
       </div>
       <div class="address-note">Semua transaksi di halaman ini adalah simulasi demo. Untuk pertanyaan produk, gunakan tombol Chat Penjual di atas.</div>
     </section>`;
@@ -156,4 +157,7 @@
   }
   document.addEventListener('npx:catalog-change', paintProducts);
   Promise.resolve(window.VSupa && window.VSupa.ready).then(paintProducts).catch(function () {});
+  }
+
+  Promise.resolve(window.VSupa && window.VSupa.ready).then(start).catch(start);
 })();
