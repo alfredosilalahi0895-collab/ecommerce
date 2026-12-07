@@ -127,41 +127,37 @@
     const disc = discount();
     const shopNames = [...new Set(details.map(item => item.shop ? item.shop.name : 'NPX Store'))].join(', ');
 
-    summary.innerHTML = `<h2>Ringkasan Pesanan</h2>
-      <div class="shop-line">${icons.bag} ${escapeHTML(shopNames)}</div>
-      <div class="checkout-order-items">
+    summary.innerHTML = `<div class="receipt">
+      <div class="receipt-head">
+        <h2>Ringkasan pesanan</h2>
+        <div class="receipt-shop">${icons.bag}<span>Dari ${escapeHTML(shopNames)}</span></div>
+      </div>
+      <div class="receipt-items">
         ${details.map(item => `
-          <div class="checkout-item">
+          <div class="receipt-item">
             <span class="ci-art"><img src="${escapeHTML(productImage(item.product))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'"></span>
-            <div class="checkout-item-main">
-              <strong>${escapeHTML(item.product.name)}</strong>
-              <small>${escapeHTML(item.variant)}</small>
-            </div>
-            <div>
-              <div class="checkout-item-price">${rupiah(item.lineTotal)}</div>
-              <div class="checkout-item-qty">${item.qty}x</div>
-            </div>
+            <span class="receipt-item-main">
+              <span class="receipt-item-name">${escapeHTML(item.product.name)}</span>
+              <span class="receipt-item-meta">${escapeHTML(item.variant)} · ${item.qty}x</span>
+            </span>
+            <span class="receipt-item-price">${rupiah(item.lineTotal)}</span>
           </div>`).join('')}
       </div>
-      <div class="summary-row">
-        <span>Subtotal <span class="count">(${itemCount} barang)</span></span>
-        <strong>${rupiah(subtotal)}</strong>
+      <div class="receipt-totals">
+        <div class="receipt-line"><span>Subtotal (${itemCount} barang)</span><strong>${rupiah(subtotal)}</strong></div>
+        <div class="receipt-line"><span>Ongkir · ${escapeHTML(ship.label)}</span><strong>${shipCost ? rupiah(shipCost) : 'Gratis'}</strong></div>
+        ${voucher ? `<div class="receipt-line is-discount"><span>Diskon ${escapeHTML(voucher.code)}</span><strong>−${rupiah(disc)}</strong></div>` : ''}
+        <div class="receipt-total"><span>Total bayar</span><strong>${rupiah(total())}</strong></div>
       </div>
-      <div class="summary-row">
-        <span>Ongkir (${escapeHTML(ship.label)})</span>
-        <strong>${shipCost ? rupiah(shipCost) : 'Gratis'}</strong>
+      <div class="receipt-foot">
+        <div class="receipt-pay">
+          <span class="receipt-pay-label">${escapeHTML(payment.label)}</span>
+          <p>${escapeHTML(paymentNote())}</p>
+        </div>
+        <button class="btn btn-primary btn-block" type="button" id="place-order" ${placing ? 'disabled' : ''}>${placing ? 'Memproses…' : 'Buat Pesanan'}</button>
+        <p class="receipt-fine">${icons.shield} Data pesanan disimpan di perangkat ini (demo).</p>
       </div>
-      <div class="summary-row">
-        <span>Diskon${voucher ? ' (' + escapeHTML(voucher.code) + ')' : ''}</span>
-        <strong>${disc ? '-' + rupiah(disc) : rupiah(0)}</strong>
-      </div>
-      <div class="summary-total">
-        <span>Total bayar</span>
-        <strong>${rupiah(total())}</strong>
-      </div>
-      <div class="checkout-pay-note">${escapeHTML(paymentNote())}</div>
-      <button class="btn btn-primary btn-block" type="button" id="place-order" ${placing ? 'disabled' : ''}>${placing ? 'Memproses…' : 'Buat Pesanan'}</button>
-      <div class="checkout-security">${icons.shield} Data pesanan disimpan di perangkat ini (demo)</div>`;
+    </div>`;
   }
 
   function fieldOf(name) {

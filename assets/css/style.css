@@ -507,6 +507,40 @@ main > section.vx-hero { padding-top: 0; }
 .pay-icon { font-size: var(--text-sm); color: var(--color-muted); }
 .checkout-security { color: var(--color-muted); font-size: var(--text-sm); }
 
+/* ---------- receipt: satu tiket, empat zona ---------- */
+#checkout-summary { gap: 0; padding: 0; }
+.receipt { display: grid; min-width: 0; }
+.receipt-head { display: grid; gap: var(--space-xs); padding: var(--space-lg) var(--space-lg) var(--space-md); border-bottom: var(--rule-bar) solid var(--color-rule); }
+.receipt-head h2 { font-size: var(--text-title); }
+.receipt-shop { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); }
+.receipt-shop svg { width: 18px; height: 18px; flex: none; color: var(--color-accent-2); }
+.receipt-items { display: grid; padding-inline: var(--space-lg); }
+.receipt-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: var(--space-sm); align-items: center; padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.receipt-item:last-child { border-bottom: 0; }
+.receipt-item .ci-art img { width: 48px; height: 56px; object-fit: cover; border: var(--rule-hair) solid var(--color-rule); }
+.receipt-item-main { display: grid; gap: var(--space-3xs); min-width: 0; }
+.receipt-item-name { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); line-height: 1.25; }
+.receipt-item-meta { font-size: var(--text-xs); color: var(--color-muted); }
+.receipt-item-price { font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--color-ink); text-align: right; white-space: nowrap; }
+.receipt-totals { display: grid; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); background: var(--color-paper); border-top: var(--rule-bar) solid var(--color-rule); }
+.receipt-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); }
+.receipt-line strong { font-family: var(--font-outlier); font-size: var(--text-xs); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-ink); white-space: nowrap; }
+.receipt-line.is-discount strong { color: var(--color-accent-2); }
+.receipt-total { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-xs); padding: var(--space-sm) var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); }
+.receipt-total span { font-size: var(--text-sm); font-weight: 700; }
+.receipt-total strong { font-family: var(--font-outlier); font-size: var(--text-xl); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-accent-ink); white-space: nowrap; }
+.receipt-foot { display: grid; gap: var(--space-sm); padding: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule); }
+.receipt-pay { display: grid; gap: var(--space-3xs); }
+.receipt-pay-label { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2); }
+.receipt-pay p { margin: 0; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
+.receipt-fine { display: flex; align-items: center; gap: var(--space-xs); margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
+.receipt-fine svg { width: 14px; height: 14px; flex: none; }
+@media (max-width: 60rem) {
+  .receipt-head, .receipt-foot { padding: var(--space-md); }
+  .receipt-items, .receipt-totals { padding-inline: var(--space-md); }
+  .receipt-total strong { font-size: var(--text-lg); }
+}
+
 /* orders, seller, shop, success */
 .order-tabs { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-lg); }
 .order-tab { min-height: 44px; padding-inline: var(--space-md); border: var(--rule-bar) solid var(--color-rule); background: transparent; color: var(--color-ink-2); cursor: pointer; font-size: var(--text-sm); font-weight: 700; }
@@ -605,9 +639,8 @@ main > section.vx-hero { padding-top: 0; }
 .success-box { padding: var(--space-md); background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-rule); }
 .success-va button { border: 0; background: none; color: var(--color-accent-2); cursor: pointer; font-variant-numeric: tabular-nums; }
 .success-qr svg { width: 96px; height: 96px; }
-.success-items { text-align: left; }
-.success-item { display: grid; grid-template-columns: 48px 1fr auto; gap: var(--space-sm); align-items: center; padding-block: var(--space-xs); border-bottom: var(--rule-bar) solid var(--color-rule); }
-.success-item img { width: 48px; height: 56px; object-fit: cover; }
+.success-items { display: grid; gap: var(--space-sm); text-align: left; }
+.success-hint { margin: 0; font-size: var(--text-xs); color: var(--color-muted); }
 .success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
 .success-foot { color: var(--color-muted); font-size: var(--text-sm); }
 .confetti-piece { display: none; }

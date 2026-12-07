@@ -59,16 +59,25 @@
 
     <div class="success-items">
       <h3>Produk yang dipesan</h3>
-      ${items.map(item => `
-        <div class="success-item">
-          <span class="ci-art"><img src="${escapeHTML(productImage(item.product))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'"></span>
-          <span class="name">${escapeHTML(item.product.name)}<span>${escapeHTML(item.variant)}, ${item.qty}x</span></span>
-          <span class="amount">${rupiah(item.price * item.qty)}</span>
-        </div>`).join('')}
-      <div class="summary-row" style="margin-top:8px"><span>Subtotal</span><strong>${rupiah(order.subtotal || 0)}</strong></div>
-      <div class="summary-row"><span>Ongkir</span><strong>${order.shippingCost ? rupiah(order.shippingCost) : 'Gratis'}</strong></div>
-      <div class="summary-row"><span>Diskon</span><strong>${order.discount ? '-' + rupiah(order.discount) : rupiah(0)}</strong></div>
-      <div class="summary-total"><span>Total bayar</span><strong>${rupiah(order.total || 0)}</strong></div>
+      <div class="receipt">
+        <div class="receipt-items">
+          ${items.map(item => `
+            <div class="receipt-item">
+              <span class="ci-art"><img src="${escapeHTML(productImage(item.product))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'"></span>
+              <span class="receipt-item-main">
+                <span class="receipt-item-name">${escapeHTML(item.product.name)}</span>
+                <span class="receipt-item-meta">${escapeHTML(item.variant)} · ${item.qty}x</span>
+              </span>
+              <span class="receipt-item-price">${rupiah(item.price * item.qty)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="receipt-totals">
+          <div class="receipt-line"><span>Subtotal</span><strong>${rupiah(order.subtotal || 0)}</strong></div>
+          <div class="receipt-line"><span>Ongkir</span><strong>${order.shippingCost ? rupiah(order.shippingCost) : 'Gratis'}</strong></div>
+          ${order.discount ? `<div class="receipt-line is-discount"><span>Diskon</span><strong>−${rupiah(order.discount)}</strong></div>` : ''}
+          <div class="receipt-total"><span>Total bayar</span><strong>${rupiah(order.total || 0)}</strong></div>
+        </div>
+      </div>
     </div>
 
     <div class="success-actions">
@@ -89,19 +98,19 @@
   function paymentBox(order, payment, paymentId) {
     if (paymentId === 'va') {
       return `<p><strong>${escapeHTML(payment)}</strong></p>
-        <p class="muted" style="font-size:10.5px;margin-top:4px">Nomor Virtual Account</p>
+        <p class="success-hint">Nomor Virtual Account</p>
         <div class="success-va">${escapeHTML(order.vaNumber || '8808 0000 0000 0000')}<button type="button" data-copy-va aria-label="Salin nomor VA">⧉</button></div>
-        <p class="muted" style="font-size:10.5px">a.n. NPX E-Commerce, Bayar sebelum 24 jam.</p>`;
+        <p class="success-hint">a.n. NPX E-Commerce, bayar sebelum 24 jam.</p>`;
     }
     if (paymentId === 'qris') {
       return `<p><strong>${escapeHTML(payment)}</strong></p>
-        <p class="muted" style="font-size:10.5px;margin-top:4px">Scan kode QR di bawah ini</p>
+        <p class="success-hint">Pindai kode di bawah ini</p>
         <div class="success-qr">${qrSvg(order.qrToken || order.id)}</div>
-        <p class="muted" style="font-size:10.5px">Berlaku untuk semua e-wallet dan m-banking.</p>`;
+        <p class="success-hint">Berlaku untuk semua e-wallet dan m-banking.</p>`;
     }
     return `<p><strong>${escapeHTML(payment)}</strong></p>
-      <p style="margin-top:5px">Siapkan uang tunai <strong>${rupiah(order.total || 0)}</strong> saat paket tiba. Kurir akan menghubungi nomor penerima.</p>
-      <p class="muted" style="font-size:10.5px;margin-top:5px">Pesanan akan dikonfirmasi penjual terlebih dahulu.</p>`;
+      <p>Siapkan uang tunai <strong>${rupiah(order.total || 0)}</strong> saat paket tiba. Kurir akan menghubungi nomor penerima.</p>
+      <p class="success-hint">Pesanan akan dikonfirmasi penjual terlebih dahulu.</p>`;
   }
 
   function qrSvg(seed) {
