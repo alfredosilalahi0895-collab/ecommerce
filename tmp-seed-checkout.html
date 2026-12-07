@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Isi alamat, pilih pengiriman dan pembayaran, lalu kirim pesanan.">
+  <title>NPX, checkout</title>
+  <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Chivo:wght@400;700;900&amp;family=Silkscreen:wght@700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Lewati ke konten</a>
+  <div id="site-header"></div>
+  <main id="main" class="page">
+    <div class="container">
+      <nav class="breadcrumb page-hero" aria-label="Breadcrumb"><a href="cart.html">Keranjang</a><span>/</span><span class="current">Checkout</span></nav>
+      <div id="checkout-root">
+        <div class="checkout-layout" id="checkout-layout">
+          <div class="checkout-main">
+            <section class="card checkout-card" aria-labelledby="address-title">
+              <h2 id="address-title">Alamat pengiriman</h2>
+              <form class="address-form" id="address-form" novalidate>
+                <div class="field" data-field="name"><label for="co-name">Nama penerima</label><input id="co-name" name="name" autocomplete="name" required><span class="field-error">Masukkan nama penerima.</span></div>
+                <div class="field" data-field="phone"><label for="co-phone">Nomor HP</label><input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required><span class="field-error">Masukkan nomor HP yang valid.</span></div>
+                <div class="field span-2" data-field="address"><label for="co-address">Alamat lengkap</label><textarea id="co-address" name="address" rows="2" autocomplete="street-address" required></textarea><span class="field-error">Alamat minimal 10 karakter.</span></div>
+                <div class="field" data-field="city"><label for="co-city">Kota</label><input id="co-city" name="city" autocomplete="address-level2" required><span class="field-error">Masukkan kota.</span></div>
+                <div class="field" data-field="province"><label for="co-province">Provinsi</label><input id="co-province" name="province" autocomplete="address-level1" required><span class="field-error">Masukkan provinsi.</span></div>
+                <div class="field" data-field="postal"><label for="co-postal">Kode pos</label><input id="co-postal" name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="5" required><span class="field-error">Kode pos harus 5 digit.</span></div>
+                <div class="field" data-field="label"><label for="co-label">Label alamat</label><select id="co-label" name="label"><option>Rumah</option><option>Kantor</option><option>Lainnya</option></select></div>
+              </form>
+            </section>
+            <section class="card checkout-card" aria-labelledby="shipping-title"><h2 id="shipping-title">Pengiriman</h2><div id="ship-options"></div></section>
+            <section class="card checkout-card" aria-labelledby="payment-title"><h2 id="payment-title">Pembayaran</h2><div id="pay-options"></div></section>
+            <section class="card checkout-card" aria-labelledby="note-title"><h2 id="note-title">Catatan penjual</h2><textarea id="order-note" aria-label="Catatan untuk penjual" placeholder="Opsional"></textarea><p class="address-note">Tidak ada pembayaran sungguhan dalam versi demo ini.</p></section>
+          </div>
+          <aside id="checkout-summary" aria-label="Ringkasan pesanan"></aside>
+        </div>
+      </div>
+      <section aria-hidden="true"><p class="vx-mast" data-vx-mast="NPX"><canvas aria-hidden="true"></canvas></p></section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/seller-catalog.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/vantage-data.js"></script>
+  <script src="assets/js/npx-config.js"></script>
+  <script src="assets/js/vantage-supabase.js"></script>
+  <script src="assets/js/vantage-ui.js"></script>
+  <script>
+    (function () {
+      localStorage.setItem('npx_user', JSON.stringify({ name: 'Alya Putri', email: 'alya@npx.id', role: 'buyer', provider: 'demo' }));
+      localStorage.setItem('npx_cart', JSON.stringify([
+        { id: 'buket-1', variant: 'Cokelat premium', qty: 2, selected: true },
+        { id: 'oli-1', variant: '10W-40', qty: 1, selected: true }
+      ]));
+      window.NPXData.products.push(
+        { id: 'buket-1', name: 'Buket snack cokelat premium kraft', shop: 'bloom', type: 'buket', group: 'snack',
+          image: 'assets/img/snack/buket-coklat.jpg', price: 185000, stock: 12,
+          variants: [{ label: 'Cokelat premium', price: 185000, original: 210000, stock: 6 }], source: 'demo' },
+        { id: 'oli-1', name: 'Oli mesin Motul 10W-40 1L', shop: 'bengkel', type: 'oli', group: 'otomotif',
+          image: 'assets/img/pins/ot-01.jpg', price: 78000, stock: 20,
+          variants: [{ label: '10W-40', price: 78000, original: 0, stock: 10 }], source: 'demo' }
+      );
+    })();
+  </script>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>

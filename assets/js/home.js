@@ -139,48 +139,8 @@
   }
 
   function renderDynamicSections() {
-    const first = D.products[0] || null;
-
-    const callout = $('#vx-callout');
-    if (callout) {
-      if (first) {
-        callout.hidden = false;
-        callout.href = 'product.html?id=' + encodeURIComponent(first.id);
-        callout.innerHTML = `<b class="num">${rupiah(priceOf(first))}</b><span>${escapeHTML((first.variants[0] && first.variants[0].label) || 'Lihat produk')}</span>`;
-      } else {
-        callout.hidden = true;
-      }
-    }
-
-    const duo = $('#vx-duo');
-    if (duo) {
-      const picks = D.products.slice(0, 2);
-      duo.innerHTML = picks.length
-        ? picks.map(p => `<a class="vx-duo-card" href="product.html?id=${encodeURIComponent(p.id)}">${escapeHTML(p.name)}</a>`).join('')
-        : '';
-      const section = duo.closest('#vx-banding');
-      if (section) section.hidden = !picks.length;
-    }
-
-    const priceCopy = $('#vx-price-copy');
-    if (priceCopy) {
-      if (first) {
-        priceCopy.innerHTML = `
-          <p class="vx-figure">${rupiah(priceOf(first))}</p>
-          <div class="vx-price-tags"><span>${escapeHTML((first.variants[0] && first.variants[0].label) || 'Produk')}</span><span>${escapeHTML(D.findShop(first.shop) ? D.findShop(first.shop).name : 'NPX')}</span></div>
-          <a class="btn" href="product.html?id=${encodeURIComponent(first.id)}">Beli</a>`;
-      } else {
-        priceCopy.innerHTML = '<p class="lead">Belum ada produk yang dijual.</p>';
-      }
-    }
-
-    const map = $('#vx-map');
-    if (map) {
-      map.innerHTML = D.products.length
-        ? D.products.slice(0, 5).map(p => `<a href="product.html?id=${encodeURIComponent(p.id)}"><span class="vx-map-name">${escapeHTML(p.name)}</span><div class="bar"><i style="--w: 100%"></i></div><b class="num">${rupiah(priceOf(p))}</b></a>`).join('')
-        : emptyNote('Belum ada perbandingan harga karena katalog masih kosong.');
-    }
-
+    /* Banding desa/kota sengaja murni visual: tidak ada daftar produk,
+       angka harga, atau tautan di bawah gambar perbandingan. */
     const tickerSection = $('#vx-ticker');
     if (tickerSection) tickerSection.hidden = !D.products.length;
   }

@@ -46,6 +46,12 @@ Authentication → Users, yang hanya berisi akun Auth asli bermodel OTP.
 Akun **Belanja** tidak melihat menu dashboard penjual. Pilih **Berjualan**
 untuk membuka `seller.html`; peran bisa diganti dengan masuk ulang.
 
+Penjual yang masuk atau daftar langsung mendapat profil toko di tabel
+**`seller_profiles`** dengan nama "Toko <nama akun>". Data awalnya berupa nilai
+contoh dan bisa diubah di menu **Toko Saya → Ubah profil**. Produk baru
+otomatis masuk ke toko ini; produk lama yang masih memakai toko contoh ikut
+dipindahkan saat toko dibuat.
+
 Karena tidak memakai magic link, pengaturan *Redirect URLs* tidak diperlukan
 untuk alur ini.
 
@@ -57,11 +63,15 @@ untuk alur ini.
 - Produk langsung tampil di halaman pembeli (Realtime + segar ulang tiap
   menit / saat halaman dibuka).
 - Katalog sengaja kosong sampai penjual menambah produk.
+- Tombol **Lanjut ke Pembayaran** di checkout membuka `payment.html`. Di sana
+  pembeli melihat instruksi VA/QRIS/COD lalu memilih **Konfirmasi pembayaran**
+  atau **Batalkan pesanan**. Alur berhenti di halaman ini.
 
 ## Catatan keamanan
 
 - Ini **mode demo**: RLS mengizinkan pembaca anon dan juga menulis/menghapus
-  produk oleh anon asalkan `owner_email` berisi `@`. Siapa pun bisa mengubah
-  katalog, jangan dipakai untuk toko sungguhan tanpa mengganti autentikasi.
+  produk, akun, serta profil toko oleh anon asalkan `owner_email` berisi `@`.
+  Siapa pun bisa mengubah data, jangan dipakai untuk toko sungguhan tanpa
+  mengganti autentikasi.
 - Kunci publishable saja; jangan pernah taruh `service_role` di file statis.
 - Tidak ada data contoh, angka "terjual", rating, ulasan, atau pesanan palsu.

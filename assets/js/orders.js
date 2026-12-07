@@ -129,7 +129,7 @@
     const step = status.step || 0;
     const steps = [
       { label: 'Pesanan dibuat', note: formatDate(order.date, true) },
-      { label: 'Pembayaran', note: order.status === 'belum_bayar' ? 'Menunggu pembayaran' : order.status === 'dibatalkan' ? 'Pesanan dibatalkan' : 'Pembayaran diterima' },
+      { label: 'Pembayaran', note: order.status === 'belum_bayar' ? 'Menunggu pembayaran' : order.status === 'dibatalkan' ? 'Pesanan dibatalkan' : order.status === 'dibayar' ? 'Lunas, alur selesai' : 'Pembayaran diterima' },
       { label: 'Dikemas', note: step >= 2 ? 'Penjual menyiapkan pesanan' : 'Menunggu' },
       { label: 'Dikirim', note: order.tracking ? 'Resi ' + order.tracking : step >= 3 ? 'Dalam perjalanan' : 'Menunggu' },
       { label: 'Selesai', note: step >= 4 ? 'Pesanan diterima' : 'Menunggu' }

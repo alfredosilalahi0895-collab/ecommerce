@@ -227,6 +227,11 @@ revoke all on table public.seller_profiles from anon, authenticated;
 grant select on public.seller_profiles to anon, authenticated;
 grant insert, update on public.seller_profiles to authenticated;
 
+-- Mode akun demo: masuk/daftar penjual tanpa OTP langsung membuat toko.
+-- Sama seperti shop_products/shop_users: anon boleh menulis selama
+-- owner_email berupa alamat email. Ini khusus demo, bukan pengamanan sungguhan.
+grant insert, update on public.seller_profiles to anon;
+
 drop policy if exists seller_profiles_read on public.seller_profiles;
 create policy seller_profiles_read on public.seller_profiles
   for select to anon, authenticated using (active);
@@ -241,6 +246,17 @@ create policy seller_profiles_update on public.seller_profiles
   for update to authenticated
   using (owner_email = (select auth.jwt() ->> 'email'))
   with check (owner_email = (select auth.jwt() ->> 'email'));
+
+drop policy if exists seller_profiles_demo_insert on public.seller_profiles;
+create policy seller_profiles_demo_insert on public.seller_profiles
+  for insert to anon
+  with check (owner_email ~ '^[^@[:space:]]+@[^@[:space:]]+$');
+
+drop policy if exists seller_profiles_demo_update on public.seller_profiles;
+create policy seller_profiles_demo_update on public.seller_profiles
+  for update to anon
+  using (true)
+  with check (owner_email ~ '^[^@[:space:]]+@[^@[:space:]]+$');
 
 drop trigger if exists seller_profiles_updated_at on public.seller_profiles;
 create trigger seller_profiles_updated_at

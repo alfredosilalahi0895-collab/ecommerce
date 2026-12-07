@@ -1,0 +1,108 @@
+[
+ {
+  "shape": "Marquee Hero",
+  "theme": "Arcade (by request)",
+  "axes": "dark/pixel/chromatic-ember",
+  "hero": "Marquee (/) with compact heading bars (app routes)",
+  "nav": "heavy slab with an ember category rail",
+  "footer": "statement mast with structured contact wells",
+  "imagery": "12 natural photos: 7 user snack bouquets + 5 Pinterest workshop photos, no AI imagery",
+  "photos": [
+   "buket-biru",
+   "buket-putih",
+   "buket-coklat",
+   "buket-pink",
+   "buket-kuning",
+   "keripik-mangkok",
+   "keripik-kantong",
+   "ot-01",
+   "ot-02",
+   "ot-04",
+   "ot-06",
+   "ot-07"
+  ],
+  "entry": "Formulir penjual diperdetail (SKU, kondisi, berat, spesifikasi, tag, URL foto natural) dan produk penjual disatukan dari Supabase ke katalog semua akun",
+  "fingerprint": [
+   "marquee",
+   "rail",
+   "compare",
+   "menu-table",
+   "score-figure",
+   "reco-grid"
+  ],
+  "sections": "Hero, Ticker, Rak, Compare, Price, Map, Reco, Contact footer",
+  "signature": "real bouquet under CRT grille beside a Silkscreen price",
+  "waived": [
+   "44c",
+   "59"
+  ],
+  "prompt": "jangan pakai foto AI, pakai foto Pinterest natural, produk bengkel natural, dan form penjual harus detail serta muncul di semua akun",
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "date": "2026-12-05"
+ },
+ {
+  "shape": "Marquee Hero",
+  "theme": "Arcade (by request)",
+  "axes": "dark/pixel/chromatic-ember",
+  "hero": "Marquee (/) with compact heading bars on app routes",
+  "nav": "heavy slab with an ember category rail",
+  "footer": "statement mast with structured contact wells",
+  "imagery": "7 user snack-bouquet photographs, tinted ember",
+  "photos": [
+   "buket-biru",
+   "buket-putih",
+   "buket-coklat",
+   "buket-pink",
+   "buket-kuning",
+   "keripik-mangkok",
+   "keripik-kantong"
+  ],
+  "entry": "Redesign seluruh situs ke Arcade, mengganti foto buket bunga dengan foto buket snack asli, merapikan footer Hubungi Kami",
+  "fingerprint": [
+   "marquee",
+   "rail",
+   "compare",
+   "menu-table",
+   "score-figure",
+   "reco-grid"
+  ],
+  "sections": "Hero, Rak, Compare, Log rows, Price figure, Price map, Reco, Contact footer",
+  "signature": "real bouquet under CRT grille beside a Silkscreen price on an ember field",
+  "waived": [
+   "44c",
+   "59"
+  ],
+  "prompt": "ganti produk buket bunga jadi buket snack, perbaiki bagian Hubungi Kami dan semua elemen, pakai tema Arcade dan foto yang saya berikan",
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "date": "2026-12-05"
+ },
+ {
+  "shape": "Feature Ledger",
+  "theme": "Vantage (by request)",
+  "axes": "dark/grotesk-sans/chromatic-lime",
+  "hero": "Stage over a product photo remeasured as points",
+  "nav": "three-part bar",
+  "footer": "mast with a scanned wordmark",
+  "imagery": "dummy Pinterest photographs copied locally, one product cloud built in canvas",
+  "photos": [],
+  "entry": "Akun toko NPX, 11 halaman, katalog dummy, Supabase + login email demo",
+  "fingerprint": [
+   "stage-cloud",
+   "rail",
+   "compare",
+   "table-grid",
+   "offer",
+   "form"
+  ],
+  "sections": "Hero, Live Rack, Compare, Flash, Bouquets, Auto, Voucher, Reco, Close",
+  "signature": "the product under a measuring sweep with callouts in corner ticks",
+  "waived": [],
+  "prompt": "pakai theme Vantage, se interaktif mungkin, redesain semua halaman, Supabase, login email dummy",
+  "date": "2026-12-02",
+  "mode": "build"
+ }
+]

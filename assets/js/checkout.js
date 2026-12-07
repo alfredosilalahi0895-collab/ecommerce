@@ -154,7 +154,7 @@
           <span class="receipt-pay-label">${escapeHTML(payment.label)}</span>
           <p>${escapeHTML(paymentNote())}</p>
         </div>
-        <button class="btn btn-primary btn-block" type="button" id="place-order" ${placing ? 'disabled' : ''}>${placing ? 'Memproses…' : 'Buat Pesanan'}</button>
+        <button class="btn btn-primary btn-block" type="button" id="place-order" ${placing ? 'disabled' : ''}>${placing ? 'Memproses…' : 'Lanjut ke Pembayaran'}</button>
         <p class="receipt-fine">${icons.shield} Data pesanan disimpan di perangkat ini (demo).</p>
       </div>
     </div>`;
@@ -290,7 +290,7 @@
 
     placing = true;
     renderSummary();
-    location.href = 'success.html?order=' + encodeURIComponent(orderId);
+    location.href = 'payment.html?order=' + encodeURIComponent(orderId);
   }
 
   renderShipping();

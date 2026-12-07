@@ -3,7 +3,7 @@
   'use strict';
 
   const {
-    $, escapeHTML, rupiah, formatDate, getParam, productImage, icons,
+    $, escapeHTML, rupiah, formatDate, getParam, productImage, icons, qrSvg,
     getOrders, toast
   } = window.NPX;
   const D = window.NPXData;
@@ -111,44 +111,6 @@
     return `<p><strong>${escapeHTML(payment)}</strong></p>
       <p>Siapkan uang tunai <strong>${rupiah(order.total || 0)}</strong> saat paket tiba. Kurir akan menghubungi nomor penerima.</p>
       <p class="success-hint">Pesanan akan dikonfirmasi penjual terlebih dahulu.</p>`;
-  }
-
-  function qrSvg(seed) {
-    const size = 21;
-    const cell = 5;
-    const margin = 2;
-    const total = (size + margin * 2) * cell;
-    let hash = 0;
-    for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
-    hash = Math.abs(hash) || 1;
-    let rects = '';
-    const finder = (x, y, ox, oy) => {
-      const dx = x - ox;
-      const dy = y - oy;
-      if (dx < 0 || dx > 6 || dy < 0 || dy > 6) return null;
-      const border = dx === 0 || dx === 6 || dy === 0 || dy === 6;
-      const inner = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
-      return border || inner;
-    };
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        let dark;
-        const f1 = finder(x, y, 0, 0);
-        const f2 = finder(x, y, 14, 0);
-        const f3 = finder(x, y, 0, 14);
-        if (f1 !== null) dark = f1;
-        else if (f2 !== null) dark = f2;
-        else if (f3 !== null) dark = f3;
-        else {
-          hash = (hash * 1103515245 + 12345) >>> 0;
-          dark = (hash % 100) < 46;
-        }
-        if (dark) {
-          rects += `<rect x="${(x + margin) * cell}" y="${(y + margin) * cell}" width="${cell}" height="${cell}" fill="#111827"/>`;
-        }
-      }
-    }
-    return `<svg viewBox="0 0 ${total} ${total}" role="img" aria-label="Kode QRIS demo" xmlns="http://www.w3.org/2000/svg"><rect width="${total}" height="${total}" fill="#fff"/>${rects}</svg>`;
   }
 
   function addConfetti() {

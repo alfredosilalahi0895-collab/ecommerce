@@ -521,14 +521,14 @@ main > section.vx-hero { padding-top: 0; }
 .receipt-item-main { display: grid; gap: var(--space-3xs); min-width: 0; }
 .receipt-item-name { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); line-height: 1.25; }
 .receipt-item-meta { font-size: var(--text-xs); color: var(--color-muted); }
-.receipt-item-price { font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--color-ink); text-align: right; white-space: nowrap; }
+.receipt-item-price { font-size: var(--text-xs); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-ink); text-align: right; white-space: nowrap; }
 .receipt-totals { display: grid; gap: var(--space-xs); padding: var(--space-md) var(--space-lg); background: var(--color-paper); border-top: var(--rule-bar) solid var(--color-rule); }
 .receipt-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); }
 .receipt-line strong { font-family: var(--font-outlier); font-size: var(--text-xs); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-ink); white-space: nowrap; }
 .receipt-line.is-discount strong { color: var(--color-accent-2); }
 .receipt-total { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-xs); padding: var(--space-sm) var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); }
-.receipt-total span { font-size: var(--text-sm); font-weight: 700; }
-.receipt-total strong { font-family: var(--font-outlier); font-size: var(--text-xl); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-accent-ink); white-space: nowrap; }
+.receipt-total span { font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+.receipt-total strong { font-family: var(--font-outlier); font-size: var(--text-lg); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--color-accent-ink); white-space: nowrap; }
 .receipt-foot { display: grid; gap: var(--space-sm); padding: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule); }
 .receipt-pay { display: grid; gap: var(--space-3xs); }
 .receipt-pay-label { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2); }
@@ -611,6 +611,21 @@ main > section.vx-hero { padding-top: 0; }
 .sales-table th { padding: var(--space-sm) var(--space-md) var(--space-sm) 0; border-bottom: var(--rule-bar) solid var(--color-rule); color: var(--color-muted); text-align: left; font-weight: 700; }
 .sales-table td { padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .seller-status-select { min-height: 44px; padding-inline: var(--space-sm); border: var(--rule-bar) solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); }
+.seller-panel-head .seller-actions { flex-wrap: wrap; }
+.shop-card { display: grid; gap: var(--space-md); margin-bottom: var(--space-lg); padding: var(--space-lg); background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-rule); }
+.shop-card-top { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: var(--space-md); align-items: start; }
+.shop-card-top img { width: 88px; height: 104px; object-fit: cover; border: var(--rule-bar) solid var(--color-ink); }
+.shop-card-top h3 { font-family: var(--font-display); font-size: var(--text-xl); }
+.shop-card-top p { margin-top: var(--space-xs); color: var(--color-muted); font-size: var(--text-sm); }
+.shop-card-code { padding: var(--space-2xs) var(--space-sm); border: var(--rule-bar) solid var(--color-rule-2); color: var(--color-accent-2); font-family: var(--font-outlier); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.shop-card-meta { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); padding-top: var(--space-md); border-top: var(--rule-bar) solid var(--color-rule); color: var(--color-ink-2); font-size: var(--text-sm); }
+.shop-card-meta span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.shop-card-meta svg { width: 14px; height: 14px; flex: none; color: var(--color-accent-2); }
+@media (max-width: 60rem) {
+  .shop-card-top { grid-template-columns: 64px minmax(0, 1fr); }
+  .shop-card-top img { width: 64px; height: 80px; }
+  .shop-card-code { grid-column: 1 / -1; justify-self: start; }
+}
 .gate-card { display: grid; gap: var(--space-md); max-width: 44rem; padding: var(--space-2xl); border: var(--rule-bar) solid var(--color-rule); }
 .shop-hero { margin-bottom: var(--space-2xl); }
 .shop-banner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-xl); align-items: center; min-height: 380px; padding: var(--space-2xl); background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-rule); overflow: hidden; }
@@ -644,6 +659,53 @@ main > section.vx-hero { padding-top: 0; }
 .success-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
 .success-foot { color: var(--color-muted); font-size: var(--text-sm); }
 .confetti-piece { display: none; }
+
+/* payment: satu struk, satu keputusan */
+.pay-page { display: grid; gap: var(--space-md); max-width: 52rem; margin: var(--section-gap-s) auto 0; }
+.pay-ticket { display: grid; background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-ink); box-shadow: 8px 8px 0 var(--color-accent); }
+.pay-ticket-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg); border-bottom: var(--rule-bar) solid var(--color-rule); }
+.pay-ticket-head h1 { font-size: var(--text-2xl); }
+.pay-ticket-head p { margin-top: var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); }
+.pay-ticket-id { align-self: start; padding: var(--space-2xs) var(--space-sm); border: var(--rule-bar) solid var(--color-rule-2); color: var(--color-accent-2); font-family: var(--font-outlier); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.pay-ticket-total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-accent); color: var(--color-accent-ink); }
+.pay-ticket-total span { font-weight: 700; }
+.pay-ticket-total strong { font-family: var(--font-outlier); font-size: var(--text-2xl); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pay-instruction { display: grid; gap: var(--space-sm); padding: var(--space-lg); }
+.pay-method { display: flex; align-items: center; gap: var(--space-md); }
+.pay-method-icon { display: grid; place-items: center; width: 48px; height: 48px; border: var(--rule-bar) solid var(--color-rule); font-size: var(--text-lg); }
+.pay-method strong, .pay-method small { display: block; }
+.pay-method strong { font-size: var(--text-md); }
+.pay-method small { color: var(--color-muted); font-size: var(--text-xs); }
+.pay-step { color: var(--color-ink-2); }
+.pay-slip { display: grid; gap: var(--space-xs); }
+.pay-slip-label { color: var(--color-muted); font-size: var(--text-xs); }
+.pay-slip-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md); border: var(--rule-bar) dashed var(--color-accent-2); font-family: var(--font-outlier); font-size: var(--text-lg); letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.pay-slip-code button { min-height: 36px; padding-inline: var(--space-sm); border: var(--rule-bar) solid var(--color-accent-2); background: transparent; color: var(--color-accent-2); font: 700 var(--text-xs)/1 var(--font-body); cursor: pointer; }
+.pay-qr { justify-self: center; padding: var(--space-sm); background: #fff; border: var(--rule-bar) solid var(--color-ink); }
+.pay-qr svg { display: block; width: 144px; height: 144px; }
+.pay-items { display: grid; gap: var(--space-xs); padding: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule); }
+.pay-items-label { color: var(--color-muted); font-size: var(--text-xs); }
+.pay-item { display: flex; justify-content: space-between; gap: var(--space-md); font-size: var(--text-sm); }
+.pay-item strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pay-decision { display: grid; gap: var(--space-sm); padding: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule); background: var(--color-paper); }
+.pay-prompt { font-weight: 700; }
+.pay-decision-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.pay-fine { color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
+.pay-page-note { display: flex; align-items: center; gap: var(--space-xs); }
+.pay-page-note svg { width: 14px; height: 14px; flex: none; }
+.pay-final { display: grid; justify-items: center; gap: var(--space-md); padding: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule); text-align: center; }
+.pay-final p { color: var(--color-ink-2); }
+.pay-stamp { padding: var(--space-sm) var(--space-lg); border: 4px solid var(--color-accent-2); color: var(--color-accent-2); font: 700 var(--text-xl)/1 var(--font-outlier); letter-spacing: 0.12em; transform: rotate(-6deg); }
+.pay-ticket.is-cancelled .pay-stamp { border-color: var(--color-error); color: var(--color-error); }
+.pay-ticket.is-stamped .pay-stamp { animation: pay-stamp 420ms var(--ease-out) both; }
+@keyframes pay-stamp { from { opacity: 0; transform: rotate(-6deg) scale(1.4); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+@media (max-width: 60rem) {
+  .pay-ticket-head, .pay-instruction, .pay-items, .pay-decision, .pay-final { padding: var(--space-md); }
+  .pay-ticket-total { padding-inline: var(--space-md); }
+  .pay-ticket-total strong { font-size: var(--text-lg); }
+  .pay-ticket { box-shadow: 4px 4px 0 var(--color-accent); }
+}
+@media (prefers-reduced-motion: reduce) { .pay-ticket.is-stamped .pay-stamp { animation: none; } }
 
 /* auth */
 .auth-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-2xl); align-items: start; padding-block: var(--space-lg); }

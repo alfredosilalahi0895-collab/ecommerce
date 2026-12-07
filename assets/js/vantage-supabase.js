@@ -226,17 +226,19 @@
 
   bridge.getShops = function () { return Promise.resolve(bridge.shops.slice()); };
 
-  bridge.myShop = function () {
-    var email = bridge.sessionEmail || localEmail();
+  bridge.myShop = function (emailOverride) {
+    var email = String(emailOverride || bridge.currentEmail() || '').trim().toLowerCase();
     if (!email) return null;
-    var row = bridge.shops.find(function (s) { return s.owner_email === email; });
+    var row = bridge.shops.find(function (s) {
+      return String(s.owner_email || '').trim().toLowerCase() === email;
+    });
     return row ? rowToShop(row) : null;
   };
 
   /* Dipanggil halaman pendaftaran penjual setelah OTP terverifikasi. */
-  bridge.registerShop = function (profile) {
+  bridge.registerShop = function (profile, emailOverride) {
     if (!bridge.client) return Promise.resolve({ ok: false, error: 'Supabase belum terhubung.' });
-    return bridge.currentEmailAsync().then(function (email) {
+    return Promise.resolve(emailOverride || bridge.currentEmailAsync()).then(function (email) {
       if (!email) return { ok: false, error: 'Verifikasi email dulu sebelum mengisi data toko.' };
       var slug = String(profile.shopName || 'toko').toLowerCase()
         .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'toko';
@@ -259,6 +261,86 @@
         return bridge.refreshShops().then(function () { return { ok: true }; });
       });
     }).catch(function (e) { return { ok: false, error: e.message || String(e) }; });
+  };
+
+  /* Ubah profil toko yang sudah ada. Kunci owner_email tidak diubah. */
+  bridge.updateShop = function (profile, emailOverride) {
+    if (!bridge.client) return Promise.resolve({ ok: false, error: 'Supabase belum terhubung.' });
+    return Promise.resolve(emailOverride || bridge.currentEmailAsync()).then(function (email) {
+      if (!email) return { ok: false, error: 'Akun penjual belum dikenali.' };
+      return bridge.client.from('seller_profiles').update({
+        owner_name: String(profile.ownerName || '').trim(),
+        shop_name: String(profile.shopName || '').trim(),
+        phone: String(profile.phone || '').trim(),
+        address: String(profile.address || '').trim(),
+        city: String(profile.city || '').trim(),
+        province: String(profile.province || '').trim(),
+        postal_code: String(profile.postalCode || '').trim(),
+        operating_hours: String(profile.operatingHours || '').trim(),
+        description: String(profile.description || '').trim(),
+        logo_url: String(profile.logoUrl || '').trim() || null
+      }).eq('owner_email', email).then(function (r) {
+        if (r.error) return { ok: false, error: r.error.message };
+        return bridge.refreshShops().then(function () { return { ok: true }; });
+      });
+    }).catch(function (e) { return { ok: false, error: e.message || String(e) }; });
+  };
+
+  /* Produk lama masih memakai id toko contoh. Pindahkan ke toko penjual
+     supaya tampil di halaman tokonya sendiri. */
+  bridge.attachLegacyProducts = function (email, shopId) {
+    if (!bridge.client || !email || !shopId) return Promise.resolve(false);
+    return bridge.client.from('shop_products')
+      .update({ shop: shopId })
+      .eq('owner_email', email)
+      .in('shop', ['bloom', 'bengkel'])
+      .then(function (r) {
+        if (r.error) return false;
+        return bridge.refreshProducts().then(function () { return true; });
+      })
+      .catch(function () { return false; });
+  };
+
+  /* Dijalankan setelah masuk/daftar penjual. Toko dibuat sekali dari email,
+     lalu dipakai ulang pada login berikutnya. */
+  bridge.ensureShop = function (user) {
+    if (!bridge.client || !user || !user.email) return Promise.resolve(null);
+    var email = String(user.email).trim().toLowerCase();
+    var name = String(user.name || '').trim() || nameFromEmail(email);
+    return Promise.resolve(bridge.ready).then(function () {
+      return bridge.refreshShops();
+    }).then(function () {
+      var existing = bridge.myShop(email);
+      if (existing) return existing;
+      var mine = bridge.rows.filter(function (r) {
+        return String(r.owner_email || '').trim().toLowerCase() === email;
+      });
+      var snack = mine.some(function (r) {
+        return ['buket', 'jajan'].indexOf(String(r.category)) !== -1;
+      });
+      var auto = mine.some(function (r) {
+        return ['oli', 'sparepart', 'aksesoris', 'jasa'].indexOf(String(r.category)) !== -1;
+      });
+      var logo = snack ? 'assets/img/snack/buket-biru.jpg'
+        : auto ? 'assets/img/pins/ot-01.jpg' : 'assets/img/placeholder.jpg';
+      return bridge.registerShop({
+        shopName: 'Toko ' + name,
+        ownerName: name,
+        phone: '08120000000',
+        address: 'Alamat toko belum diisi',
+        city: 'Medan',
+        province: 'Sumatera Utara',
+        postalCode: '20111',
+        operatingHours: '08.00 - 20.00',
+        description: 'Toko milik ' + name + '. Produk dan pesanan dikelola dari dashboard penjual.',
+        logoUrl: logo
+      }, email).then(function (result) {
+        if (!result || !result.ok) return null;
+        var made = bridge.myShop(email);
+        if (!made) return null;
+        return bridge.attachLegacyProducts(email, made.id).then(function () { return made; });
+      });
+    }).catch(function () { return null; });
   };
 
   function toRow(product, email) {

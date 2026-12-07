@@ -29,6 +29,7 @@
   ];
 
   const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const SHOP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 5 4h14l2 5M4 9v11h16V9M9 20v-6h6v6"/></svg>';
 
   let tab = 'overview';
   let editingId = null;
@@ -115,7 +116,7 @@
     const set = (sel, value) => { const el = $(sel, form); if (el) el.value = value == null ? '' : value; };
     set('#f-name', draft.name);
     set('#f-type', draft.type || 'buket');
-    set('#f-shop', draft.shop || 'bloom');
+    set('#f-shop', draft.shop || (myShop() ? myShop().id : 'bloom'));
     set('#f-sku', draft.sku);
     set('#f-condition', draft.condition || 'Baru');
     set('#f-weight', draft.weight);
@@ -208,6 +209,7 @@
           </div>
           <nav class="seller-nav" aria-label="Menu penjual">
             <button type="button" class="${tab === 'overview' ? 'is-active' : ''}" data-tab="overview">${icons.grid}<span>Ringkasan</span></button>
+            <button type="button" class="${tab === 'shop' ? 'is-active' : ''}" data-tab="shop">${SHOP_ICON}<span>Toko Saya</span></button>
             <button type="button" class="${tab === 'products' ? 'is-active' : ''}" data-tab="products">${icons.bag}<span>Produk Saya</span></button>
             <button type="button" class="${tab === 'sales' ? 'is-active' : ''}" data-tab="sales">${icons.receipt}<span>Penjualan</span></button>
           </nav>
@@ -221,6 +223,7 @@
     const panel = $('#seller-panel', root);
     if (!panel) return;
     if (tab === 'products') panel.innerHTML = productsPanel();
+    else if (tab === 'shop') panel.innerHTML = shopPanel();
     else if (tab === 'sales') panel.innerHTML = salesPanel();
     else panel.innerHTML = overviewPanel();
   }
@@ -255,6 +258,120 @@
       <div class="seller-stat"><span class="seller-stat-value">${rupiah(s.revenue)}</span><span class="seller-stat-label">Penjualan</span></div>
       <div class="seller-stat"><span class="seller-stat-value">${s.units}</span><span class="seller-stat-label">Unit terjual</span></div>
     </div>`;
+  }
+
+  function myShop() {
+    return window.VSupa && window.VSupa.myShop ? window.VSupa.myShop(user.email) : null;
+  }
+
+  function shopOptions(selected) {
+    const mine = myShop();
+    const options = [];
+    if (mine) options.push({ id: mine.id, name: mine.name });
+    options.push({ id: 'bloom', name: 'Roku Star (lama)' }, { id: 'bengkel', name: 'Bengkel Mamak (lama)' });
+    const chosen = selected || (mine ? mine.id : 'bloom');
+    if (!options.some(o => o.id === chosen)) options.unshift({ id: chosen, name: 'Toko ini' });
+    return options.map(o => `<option value="${escapeHTML(o.id)}" ${o.id === chosen ? 'selected' : ''}>${escapeHTML(o.name)}</option>`).join('');
+  }
+
+  function shopPanel() {
+    const shop = myShop();
+    if (!shop) return '<div class="seller-empty">Toko belum tersedia. Periksa koneksi, lalu muat ulang halaman ini.</div>';
+    const list = (NPXData.shopProducts(shop.id) || []).filter(p => !p.owner || p.owner === user.email);
+    const elsewhere = ownProducts().filter(p => p.shop !== shop.id).length;
+    const rows = list.length ? list.map(p => {
+      const price = p.variants[0] ? p.variants[0].price : 0;
+      return `<div class="seller-product">
+        <img class="seller-thumb" src="${escapeHTML(p.image)}" alt="" loading="lazy" onerror="this.src='assets/img/placeholder.jpg'">
+        <div>
+          <div class="seller-product-name">${escapeHTML(p.name)}</div>
+          <div class="seller-product-meta">${rupiah(price)}, Stok ${p.stock}</div>
+        </div>
+        <div class="seller-actions">
+          <button class="btn btn-outline btn-sm" type="button" data-edit="${escapeHTML(p.id)}">${PENCIL} Edit</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-delete="${escapeHTML(p.id)}">${icons.trash} Hapus</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="seller-empty">Belum ada produk di toko ini.</div>';
+
+    return `<div class="seller-panel-head">
+        <div><h2>Toko Saya</h2><p>Profil toko dan produk yang tampil di halaman pembeli.</p></div>
+        <div class="seller-actions">
+          <button class="btn btn-outline btn-sm" type="button" data-shop-edit>${PENCIL} Ubah profil</button>
+          <a class="btn btn-primary btn-sm" href="shop.html?id=${encodeURIComponent(shop.id)}">Lihat halaman toko</a>
+        </div>
+      </div>
+      <div id="seller-shop-form-slot"></div>
+      <div class="shop-card">
+        <div class="shop-card-top">
+          <img src="${escapeHTML(shop.image)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.jpg'">
+          <div><h3>${escapeHTML(shop.name)}</h3><p>${escapeHTML(shop.description || '')}</p></div>
+          <span class="shop-card-code">${escapeHTML(shop.id)}</span>
+        </div>
+        <div class="shop-card-meta">
+          <span>${icons.pin} ${escapeHTML([shop.address, shop.city, shop.province, shop.postalCode].filter(Boolean).join(', '))}</span>
+          <span>Pemilik ${escapeHTML(shop.ownerName || user.name || '—')}</span>
+          <span>Kontak ${escapeHTML(shop.phone || '—')}</span>
+          <span>Jam buka ${escapeHTML(shop.operatingHours || '—')}</span>
+        </div>
+      </div>
+      ${elsewhere ? `<div class="seller-note">${elsewhere} produk masih tersimpan di toko lain. Edit produk lalu pilih ${escapeHTML(shop.name)} agar tampil di sini.</div>` : ''}
+      <div class="seller-panel-head"><div><h2>Produk di toko ini</h2><p>${list.length} produk tampil di halaman toko.</p></div>
+        <button class="btn btn-primary btn-sm" type="button" data-add>${icons.plus} Tambah produk</button></div>
+      <div class="product-list">${rows}</div>`;
+  }
+
+  function openShopForm() {
+    const shop = myShop();
+    if (!shop) return;
+    const slot = $('#seller-shop-form-slot', root);
+    if (!slot) return;
+    slot.innerHTML = `<form class="seller-form" id="seller-shop-form" novalidate>
+      <div class="seller-panel-head"><div><h2>Ubah profil toko</h2><p>Perubahan langsung tampil di halaman toko pembeli.</p></div>
+        <button class="icon-btn" type="button" data-shop-close aria-label="Tutup formulir">${icons.close}</button></div>
+      <div class="seller-form-grid">
+        <div class="field"><label for="s-name">Nama toko</label><input id="s-name" value="${escapeHTML(shop.name)}" required></div>
+        <div class="field"><label for="s-owner">Nama pemilik</label><input id="s-owner" value="${escapeHTML(shop.ownerName || '')}"></div>
+        <div class="field"><label for="s-phone">Nomor kontak</label><input id="s-phone" type="tel" value="${escapeHTML(shop.phone || '')}"></div>
+        <div class="field"><label for="s-hours">Jam buka</label><input id="s-hours" value="${escapeHTML(shop.operatingHours || '')}"></div>
+        <div class="field span-2"><label for="s-address">Alamat</label><input id="s-address" value="${escapeHTML(shop.address || '')}"></div>
+        <div class="field"><label for="s-city">Kota</label><input id="s-city" value="${escapeHTML(shop.city || '')}"></div>
+        <div class="field"><label for="s-province">Provinsi</label><input id="s-province" value="${escapeHTML(shop.province || '')}"></div>
+        <div class="field"><label for="s-postal">Kode pos</label><input id="s-postal" inputmode="numeric" value="${escapeHTML(shop.postalCode || '')}"></div>
+        <div class="field span-2"><label for="s-desc">Deskripsi</label><textarea id="s-desc" rows="2">${escapeHTML(shop.description || '')}</textarea></div>
+      </div>
+      <div class="seller-form-foot"><button class="btn btn-ghost" type="button" data-shop-close>Batal</button>
+        <button class="btn btn-primary" type="submit">Simpan profil</button></div>
+    </form>`;
+    slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#s-name', slot).focus({ preventScroll: true });
+  }
+
+  async function submitShopForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('button[type="submit"]');
+    const val = id => { const el = $(id, form); return el ? el.value.trim() : ''; };
+    if (!val('#s-name')) { toast('Nama toko wajib diisi.', 'error'); $('#s-name', form).focus(); return; }
+    if (!/^\d{4,6}$/.test(val('#s-postal'))) { toast('Kode pos harus 4 sampai 6 digit.', 'error'); $('#s-postal', form).focus(); return; }
+    if (btn) btn.disabled = true;
+    let result;
+    try {
+      result = await window.VSupa.updateShop({
+        shopName: val('#s-name'), ownerName: val('#s-owner'), phone: val('#s-phone'),
+        address: val('#s-address'), city: val('#s-city'), province: val('#s-province'),
+        postalCode: val('#s-postal'), operatingHours: val('#s-hours'), description: val('#s-desc')
+      }, user.email);
+    } catch (err) {
+      result = { ok: false, error: err && err.message ? err.message : 'Gagal menyimpan.' };
+    }
+    if (btn) btn.disabled = false;
+    if (!result || !result.ok) {
+      toast('Gagal menyimpan profil: ' + ((result && result.error) || 'Periksa koneksi.'), 'error');
+      return;
+    }
+    renderPanel();
+    toast('Profil toko diperbarui.', 'success');
   }
 
   function overviewPanel() {
@@ -406,7 +523,7 @@
       <div class="seller-form-grid">
         <div class="field full"><label for="f-name">Nama produk</label><input id="f-name" type="text" value="${escapeHTML(p.name || '')}" placeholder="Contoh: Buket snack cokelat kraft" required></div>
         <div class="field"><label for="f-type">Kategori</label><select id="f-type">${types.map(t => `<option value="${t[0]}" ${p.type === t[0] ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
-        <div class="field"><label for="f-shop">Toko</label><select id="f-shop"><option value="bloom" ${p.shop !== 'bengkel' ? 'selected' : ''}>Roku Star</option><option value="bengkel" ${p.shop === 'bengkel' ? 'selected' : ''}>Bengkel Mamak</option></select></div>
+        <div class="field"><label for="f-shop">Toko</label><select id="f-shop">${shopOptions(draft ? draft.shop : p.shop)}</select></div>
         <div class="field"><label for="f-sku">SKU / kode produk</label><input id="f-sku" type="text" value="${escapeHTML(p.sku || '')}" placeholder="BUKET-12-CFR"></div>
         <div class="field"><label for="f-condition">Kondisi</label><select id="f-condition">${['Baru', 'Original', 'Bekas'].map(c => `<option ${p.condition === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
         <div class="field"><label for="f-weight">Berat (gram)</label><input id="f-weight" type="number" min="0" value="${p.weight || ''}" placeholder="500"></div>
@@ -556,6 +673,12 @@
       return;
     }
     if (e.target.closest('[data-add]')) { openForm(null); return; }
+    if (e.target.closest('[data-shop-edit]')) { openShopForm(); return; }
+    if (e.target.closest('[data-shop-close]')) {
+      const shopSlot = $('#seller-shop-form-slot', root);
+      if (shopSlot) shopSlot.innerHTML = '';
+      return;
+    }
     const editBtn = e.target.closest('[data-edit]');
     if (editBtn) { openForm(Catalog.get(editBtn.dataset.edit)); return; }
     const delBtn = e.target.closest('[data-delete]');
@@ -622,6 +745,7 @@
 
   root.addEventListener('submit', e => {
     if (e.target && e.target.id === 'seller-product-form') submitForm(e);
+    else if (e.target && e.target.id === 'seller-shop-form') submitShopForm(e);
   });
 
   root.addEventListener('change', e => {
@@ -646,10 +770,15 @@
       if (isFormOpen()) return;
       renderPanel();
     });
-    /* Akun demo cukup tersimpan lokal; katalog Supabase tetap dimuat di latar. */
+    /* Akun demo cukup tersimpan lokal; katalog Supabase tetap dimuat di latar.
+       Toko dibuat otomatis juga jika penjual masuk lewat sesi lama. */
     Promise.resolve(window.VSupa && window.VSupa.ready).then(function () {
-      if (!isSeller) renderGate();
-      else shell();
+      if (!isSeller) return;
+      if (window.VSupa && window.VSupa.ensureShop) {
+        return window.VSupa.ensureShop(user).catch(function () { return null; });
+      }
+    }).then(function () {
+      if (isSeller) shell();
     }).catch(function () { renderGate(); });
   }
 

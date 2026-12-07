@@ -165,13 +165,22 @@
     setLoading(true);
     try {
       const result = await Auth.login(email, '', { remember: true, role: role });
-      if (window.VSupa && window.VSupa.saveUser) {
-        await Promise.resolve(window.VSupa.ready);
-        await window.VSupa.saveUser(result.user);
-      }
       setUser(result.user);
+      if (window.VSupa) {
+        await Promise.resolve(window.VSupa.ready);
+        if (window.VSupa.saveUser) await window.VSupa.saveUser(result.user);
+      }
+      let shop = null;
+      if (role === 'seller' && window.VSupa && window.VSupa.ensureShop) {
+        shop = await window.VSupa.ensureShop(result.user);
+      }
       const first = escapeHTML((result.user.name || 'kak').split(' ')[0] || 'kak');
-      toast(COPY[mode].ok + first + '!', 'success');
+      const message = role === 'seller'
+        ? (shop
+          ? 'Toko ' + escapeHTML(shop.name) + ' siap dipakai.'
+          : 'Akun penjual dibuat. Toko belum tersimpan; coba lagi dari dashboard.')
+        : COPY[mode].ok + first + '!';
+      toast(message, shop || role !== 'seller' ? 'success' : 'error');
       setTimeout(() => { location.href = safeNext(); }, 450);
     } catch (error) {
       showError(error && error.message ? error.message : 'Gagal menyiapkan akun. Coba lagi.');

@@ -63,6 +63,41 @@
       ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
       : { day: 'numeric', month: 'short', year: 'numeric' });
   };
+  /* QR demo yang sama dipakai halaman pembayaran dan ringkasan pesanan. */
+  const qrSvg = seed => {
+    const size = 21;
+    const cell = 5;
+    const margin = 2;
+    const total = (size + margin * 2) * cell;
+    let hash = 0;
+    for (let i = 0; i < String(seed).length; i++) hash = ((hash << 5) - hash + String(seed).charCodeAt(i)) | 0;
+    hash = Math.abs(hash) || 1;
+    let rects = '';
+    const finder = (x, y, ox, oy) => {
+      const dx = x - ox;
+      const dy = y - oy;
+      if (dx < 0 || dx > 6 || dy < 0 || dy > 6) return null;
+      return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+    };
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const f1 = finder(x, y, 0, 0);
+        const f2 = finder(x, y, 14, 0);
+        const f3 = finder(x, y, 0, 14);
+        let dark;
+        if (f1 !== null) dark = f1;
+        else if (f2 !== null) dark = f2;
+        else if (f3 !== null) dark = f3;
+        else {
+          hash = (hash * 1103515245 + 12345) >>> 0;
+          dark = (hash % 100) < 46;
+        }
+        if (dark) rects += `<rect x="${(x + margin) * cell}" y="${(y + margin) * cell}" width="${cell}" height="${cell}" fill="#111827"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 ${total} ${total}" role="img" aria-label="Kode QRIS demo" xmlns="http://www.w3.org/2000/svg"><rect width="${total}" height="${total}" fill="#fff"/>${rects}</svg>`;
+  };
+
   const getParam = (key, fallback) => {
     const v = new URLSearchParams(location.search).get(key);
     return v === null ? (fallback === undefined ? null : fallback) : v;
@@ -304,6 +339,7 @@
 
   const STATUS = {
     belum_bayar: { label: 'Belum Bayar', tone: 'warning', step: 1 },
+    dibayar: { label: 'Dibayar', tone: 'success', step: 1 },
     dikemas: { label: 'Dikemas', tone: 'info', step: 2 },
     dikirim: { label: 'Dikirim', tone: 'primary', step: 3 },
     selesai: { label: 'Selesai', tone: 'success', step: 4 },
@@ -995,7 +1031,7 @@
 
   /* ---------- expose ---------- */
   window.NPX = {
-    $, $$, escapeHTML, rupiah, compact, starsHTML, formatDate, getParam, debounce,
+    $, $$, escapeHTML, rupiah, compact, starsHTML, formatDate, qrSvg, getParam, debounce,
     store, icons: ICONS,
     getUser, setUser, logout,
     getCart, saveCart, cartCount, cartDetails, addToCart,
